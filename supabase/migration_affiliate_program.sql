@@ -455,3 +455,100 @@ FROM brand_products p
 JOIN brands b ON b.id = p."brandId"
 WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-queen-250ml'
 ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Máscara Queen 250g. A ficha do anúncio diz 0,25 g; o rótulo da foto diz 250 g.
+-- O modo de usar também cita shampoo e reparador, que não vêm neste pote.
+-- Peso da caixa e medidas não constam no anúncio.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'mascara-queen-250g',
+  'Máscara Queen 250g',
+  'Máscara capilar',
+  $mq$Máscara da linha Queen, anticaspa e antiqueda. Pote de 250 ml. O rótulo marca 250 g. A ficha do anúncio escreve 0,25 g. Uma unidade, formato creme.
+
+O texto diz que a linha é feita para fios danificados por química e calor, com quinoa e sangue de dragão. Descreve regeneração, hidratação, nutrição leve e cuidado do couro cabeludo, com ação antibacteriana contra a caspa e estímulo da circulação.
+
+O modo de usar do anúncio também descreve o shampoo Queen e o reparador de pontas, que não fazem parte deste pote.
+
+Dermatologicamente testada. A ficha marca o produto como não hipoalergênico e sem fragrância. Não é kit.$mq$,
+  $usomq$Com os cabelos úmidos e lavados, aplique uma pequena quantidade mecha a mecha e massageie. Deixe agir por 20 minutos e enxágue.$usomq$,
+  $okmq$Máscara Queen, 250 g. Anticaspa e antiqueda. Dermatologicamente testada.$okmq$,
+  '["/products/mascara-queen-250g.webp"]'::jsonb,
+  250,
+  250,
+  'published',
+  7,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 5490, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair' AND p.slug = 'mascara-queen-250g'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Fotos e preços da Lizin e da Xiclé, que já estavam cadastradas.
+UPDATE brand_products p
+SET
+  "imageUrls" = '["/products/lizin-300ml.webp"]'::jsonb,
+  "volumeMl" = 300,
+  "updatedAt" = NOW()
+FROM brands b
+WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-300ml';
+
+UPDATE brand_products p
+SET
+  "imageUrls" = '["/products/lizin-500ml.webp"]'::jsonb,
+  "volumeMl" = 500,
+  "updatedAt" = NOW()
+FROM brands b
+WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500ml';
+
+UPDATE brand_products p
+SET
+  "imageUrls" = '["/products/xicle-body-splash-150ml.webp"]'::jsonb,
+  "volumeMl" = 150,
+  "updatedAt" = NOW()
+FROM brands b
+WHERE p."brandId" = b.id AND b.slug = 'xicle' AND p.slug = 'body-splash-tutti-fruti-150ml';
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, v.price, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+JOIN (VALUES
+  ('lizin', 'mascara-redutora-300ml', 3990),
+  ('lizin', 'mascara-redutora-500ml', 5990),
+  ('xicle', 'body-splash-tutti-fruti-150ml', 4990)
+) AS v(brand_slug, product_slug, price)
+  ON b.slug = v.brand_slug AND p.slug = v.product_slug
+ON CONFLICT ("brandProductId") DO UPDATE SET
+  "priceCents" = EXCLUDED."priceCents",
+  "updatedAt" = NOW();
+
+-- Logo e capa da Masc Professional. A logo é o arquivo transparente; a capa é a faixa horizontal.
+UPDATE brands
+SET
+  "logoUrl" = '/brands/masc-logo.png',
+  "coverUrl" = '/brands/masc-cover.webp',
+  "accentColor" = '#2b2b2b',
+  "updatedAt" = NOW()
+WHERE slug = 'masc-professional-hair';
