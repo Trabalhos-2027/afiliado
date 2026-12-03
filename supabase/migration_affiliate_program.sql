@@ -606,3 +606,242 @@ ON CONFLICT ("brandId", slug) DO UPDATE SET
   status = 'published',
   "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
   "updatedAt" = NOW();
+
+-- Anúncios do TikTok Shop (Grupo Masc Professional), lidos em 03/12/2026.
+-- O preço gravado é o valor atual do anúncio. O valor riscado fica em compareAtCents.
+-- Comissão permanece 0. Peso da caixa e medidas não constam nos anúncios.
+
+UPDATE brand_products p
+SET
+  "imageUrls" = '["/products/lizin-500ml.webp"]'::jsonb,
+  "netWeightGrams" = 500,
+  "updatedAt" = NOW()
+FROM brands b
+WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500ml';
+
+UPDATE brands
+SET
+  description = 'Marca Be Unik. No catálogo: perfume Angely, Doutorzinho Lyora Active e máscara Banho de Verniz.',
+  "updatedAt" = NOW()
+WHERE slug = 'beunik';
+
+INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
+VALUES (
+  'solares',
+  'Solares',
+  'Perfume masculino Solares, 60 ml.',
+  'published',
+  12,
+  NOW()
+)
+ON CONFLICT (slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  status = 'published',
+  "publishedAt" = COALESCE(brands."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'leave-in-dluxe-240ml', 'Leave-in D''Luxe 240ml', 'Leave-in',
+  $d1$Leave-in D'Luxe da Masc Professional, 240 ml. O rótulo cita macadâmia, girassol e argan oil.
+
+O anúncio descreve proteção, hidratação, alinhamento, menos frizz e proteção solar, com toque leve, para todos os tipos de cabelo.$d1$,
+  $d2$Leave-in D'Luxe, 240 ml. Macadâmia, girassol e argan oil.$d2$,
+  '["/products/leave-in-dluxe-240ml.webp"]'::jsonb,
+  240, 'published', 20, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
+  "volumeMl" = EXCLUDED."volumeMl", status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'kit-banho-de-verniz', 'Kit Banho de Verniz', 'Kit capilar',
+  $d3$Kit Masc Professional Banho de Verniz. A foto mostra o shampoo tratamento 250 g, pH 5,5, e o pote 250 g.
+
+No shampoo estão impressos aloe vera, keratina, coconut oil, colágeno e argan oil. Na tampa do pote: queratina, D-pantenol e colágeno.
+
+O anúncio indica cabelos secos, tingidos e encaracolados, em edição limitada. O texto corrido do anúncio não foi publicado.$d3$,
+  $d4$Kit Banho de Verniz Masc. Shampoo 250 g, pH 5,5, e pote 250 g.$d4$,
+  '["/products/kit-banho-de-verniz.webp"]'::jsonb,
+  500, 'published', 21, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams", status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'kit-queen-trat-250g', 'Kit Queen Trat 250g', 'Kit capilar',
+  $d5$Kit Queen Trat da Masc Professional, com shampoo e máscara. O título do anúncio informa 250 g.
+
+O texto diz que o kit é para cabelos danificados, porosos ou quimicamente tratados: o shampoo limpa e prepara; a máscara faz reestruturação, reduz frizz e devolve força e brilho. Indicação do anúncio: todos os tipos de cabelo, em especial danificados, quebradiços ou com química. Detalhes do anúncio: anti-caspa, queda, brilho, cachos e cabelos danificados; sem parabenos; cabelos secos e tingidos.$d5$,
+  $d6$Kit Queen Trat, shampoo e máscara. 250 g no título do anúncio.$d6$,
+  '["/products/kit-queen-trat-250g.webp"]'::jsonb,
+  250, 'published', 22, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams", status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'doutorzinho-lyora-active-200g', 'Doutorzinho Lyora Active 200g', 'Corporal',
+  $d7$Doutorzinho Lyora Active, da Be Unik, bisnaga de 200 g. No tubo: mentol, cânfora, D-pantenol e ômega 3, 6, 7 e 9.
+
+O anúncio descreve alívio de dor no corpo, aplicação prática e uso na bolsa. Peso líquido informado: 200 g. Validade após aberto: 24 meses.$d7$,
+  $d8$O anúncio não descreve a quantidade nem o tempo de aplicação.$d8$,
+  $d9$Doutorzinho Lyora Active, 200 g. Mentol, cânfora, D-pantenol e ômega 3, 6, 7 e 9.$d9$,
+  '["/products/doutorzinho-lyora-active-200g.webp"]'::jsonb,
+  200, 'published', 2, NOW()
+FROM brands b WHERE b.slug = 'beunik'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'mascara-banho-de-verniz-500g', 'Máscara Banho de Verniz 500g', 'Máscara capilar',
+  $d10$Máscara Banho de Verniz Be Unik, 500 g. O anúncio cita óleo de coco, hidratação, brilho, controle de frizz e selagem das cutículas.
+
+Indicação do anúncio: cabelos ressecados, opacos, com frizz, quimicamente tratados, sem brilho ou porosos.$d10$,
+  $d11$Depois de lavar, retire o excesso de água. Aplique do comprimento às pontas, enluvando mecha por mecha. Deixe agir de 5 a 10 minutos e enxágue.$d11$,
+  $d12$Máscara Banho de Verniz Be Unik, 500 g, com óleo de coco.$d12$,
+  '["/products/mascara-banho-de-verniz-500g.webp"]'::jsonb,
+  500, 'published', 3, NOW()
+FROM brands b WHERE b.slug = 'beunik'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'perfume-solares-60ml', 'Perfume Solares 60ml', 'Perfume',
+  $d13$Perfume masculino Solares, 60 ml, como impresso no frasco.
+
+O anúncio descreve fragrância marcante, notas quentes, amadeirado e alta fixação, para noites, eventos e ocasiões especiais.$d13$,
+  $d14$Perfume Solares, 60 ml. Fragrância masculina.$d14$,
+  '["/products/perfume-solares-60ml.webp"]'::jsonb,
+  60, 'published', 1, NOW()
+FROM brands b WHERE b.slug = 'solares'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
+  "volumeMl" = EXCLUDED."volumeMl", status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'finalizador-cacheadas-xicle-livre-500g', 'Finalizador para Cacheadas Xiclé Livre 500g', 'Finalizador',
+  $d15$Finalizador para cacheadas Xiclé Livre, 500 g. O anúncio chama a linha de Cacheada Dia e Noite e cita proteínas, queratina e óleos de macadâmia, coco, argan e girassol.
+
+Indicado para cacheados, ondulados e crespos. Detalhes do anúncio: sem parabenos; cabelos secos, normais e oleosos.$d15$,
+  $d16$Nos cabelos limpos e úmidos, aplique por mechas e modele amassando de baixo para cima. Não enxágue.$d16$,
+  $d17$Finalizador Xiclé Livre para cacheadas, 500 g.$d17$,
+  '["/products/finalizador-cacheadas-xicle-livre-500g.webp"]'::jsonb,
+  500, 'published', 2, NOW()
+FROM brands b WHERE b.slug = 'xicle'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'mascara-girl-power-500g', 'Máscara Girl Power 500g', 'Máscara capilar',
+  $d18$Máscara Girl Power Reconstrutor Alto Impacto, da Xiclé, 500 g. O anúncio cita colágeno hidrolisado e queratina hidrolisada, para cabelos fragilizados, quebradiços ou danificados por química e calor.
+
+Detalhes do anúncio: sem parabenos; cabelos secos.$d18$,
+  $d19$Nos fios úmidos, aplique do comprimento às pontas. Deixe agir cerca de 20 minutos, enxágue e finalize.$d19$,
+  $d20$Máscara Girl Power Xiclé, 500 g.$d20$,
+  '["/products/mascara-girl-power-500g.webp"]'::jsonb,
+  500, 'published', 3, NOW()
+FROM brands b WHERE b.slug = 'xicle'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'mascara-mxtd-500g', 'Máscara #MXTD 500g', 'Máscara capilar',
+  $d21$Máscara #MXTD, Minha Xiclé de Todo Dia, 500 g. O anúncio descreve hidratação diária, desembaraço e controle de volume, com proteínas do trigo, óleo de macadâmia, óleo de argan, manteiga de karité e glicerina.$d21$,
+  $d22$Nos fios limpos e úmidos, aplique do comprimento às pontas. Deixe agir por até 10 minutos e enxágue.$d22$,
+  $d23$Máscara #MXTD Xiclé, 500 g.$d23$,
+  '["/products/mascara-mxtd-500g.webp"]'::jsonb,
+  500, 'published', 4, NOW()
+FROM brands b WHERE b.slug = 'xicle'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'mascara-desmaia-cabelo-500g', 'Máscara Desmaia Cabelo 500g', 'Máscara capilar',
+  $d24$Máscara Desmaia Cabelo, da Xiclé, 500 g. O anúncio cita óleo de ojon, óleo de coco, manteiga de karité, queratina hidrolisada, vitamina E e D-pantenol.
+
+Indicação do anúncio: cabelos secos, danificados, quebradiços ou quimicamente tratados. Detalhes: vitamina C e vitamina E; cabelos secos, normais e oleosos.$d24$,
+  $d25$Nos fios úmidos, aplique mecha por mecha, do comprimento às pontas. Deixe agir de 10 a 20 minutos e enxágue.$d25$,
+  $d26$Máscara Desmaia Cabelo Xiclé, 500 g.$d26$,
+  '["/products/mascara-desmaia-cabelo-500g.webp"]'::jsonb,
+  500, 'published', 5, NOW()
+FROM brands b WHERE b.slug = 'xicle'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "compareAtCents", "commissionCents", promo)
+SELECT p.id, v.price, v.compare_at, 0, TRUE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+JOIN (VALUES
+  ('masc-professional-hair', 'leave-in-dluxe-240ml', 2495, 4990),
+  ('masc-professional-hair', 'kit-banho-de-verniz', 5400, 8900),
+  ('masc-professional-hair', 'kit-queen-trat-250g', 5000, 8500),
+  ('beunik', 'doutorzinho-lyora-active-200g', 2495, 4990),
+  ('beunik', 'mascara-banho-de-verniz-500g', 4050, 7550),
+  ('solares', 'perfume-solares-60ml', 3664, 7164),
+  ('xicle', 'finalizador-cacheadas-xicle-livre-500g', 8500, 12000),
+  ('xicle', 'mascara-girl-power-500g', 9400, 12900),
+  ('xicle', 'mascara-mxtd-500g', 6400, 9900),
+  ('xicle', 'mascara-desmaia-cabelo-500g', 9400, 12900)
+) AS v(brand_slug, product_slug, price, compare_at)
+  ON b.slug = v.brand_slug AND p.slug = v.product_slug
+ON CONFLICT ("brandProductId") DO UPDATE SET
+  "priceCents" = EXCLUDED."priceCents",
+  "compareAtCents" = EXCLUDED."compareAtCents",
+  promo = EXCLUDED.promo,
+  "updatedAt" = NOW();
