@@ -8,7 +8,7 @@
     "api/trpc/[...trpc].js": {
       "maxDuration": 30
     },
-    "api/infinitepay/webhook.js": {
+    "api/infinitepay/webhook.ts": {
       "maxDuration": 30
     }
   },

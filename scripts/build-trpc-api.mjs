@@ -27,10 +27,4 @@ await esbuild.build({
   outfile: path.join(root, "api/trpc/[...trpc].js"),
 });
 
-await esbuild.build({
-  ...shared,
-  entryPoints: [path.join(root, "api/infinitepay/webhook.ts")],
-  outfile: path.join(root, "api/infinitepay/webhook.js"),
-});
-
-console.log("[build-trpc-api] handlers gerados");
+console.log("[build-trpc-api] api/trpc/[...trpc].js gerado");
