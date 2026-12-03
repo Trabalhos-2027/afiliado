@@ -621,7 +621,7 @@ WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500
 
 UPDATE brands
 SET
-  description = 'Marca Be Unik. No catálogo: perfume Angely, perfume Solares, Doutorzinho Lyora Active e máscara Banho de Verniz.',
+  description = 'Marca Be Unik. No catálogo: perfume Angely, perfume Solares, Doutorzinho Lyora Active, máscara Banho de Verniz e máscara Banho de Ouro.',
   "logoUrl" = '/brands/beunik-logo.png',
   "accentColor" = '#2c1810',
   "updatedAt" = NOW()
@@ -812,6 +812,80 @@ ON CONFLICT ("brandId", slug) DO UPDATE SET
   "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
   status = 'published', "updatedAt" = NOW();
 
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'mascara-banho-de-ouro-500g', 'Máscara Banho de Ouro 500g', 'Máscara capilar',
+  $d27$Máscara Banho de Ouro, da Be Unik, 500 g. No pote: pH 3,5 e nano partículas de ouro.
+
+O anúncio descreve tratamento para cabelos secos, porosos e sem brilho, com manteiga de karité, murumuru, óleo de coco, óleo de argan, aloe vera, queratina hidrolisada e pantenol. Cita hidratação, nutrição, brilho, menos frizz, maciez, recuperação e alinhamento. Detalhe do anúncio: edição comum.$d27$,
+  $d28$Nos cabelos úmidos, aplique no comprimento, massageando mecha por mecha. Deixe agir cerca de 10 minutos e enxágue. O anúncio sugere finalizar com escova e prancha para reforçar o brilho e o alinhamento.$d28$,
+  $d29$Máscara Banho de Ouro Be Unik, 500 g, pH 3,5.$d29$,
+  '["/products/mascara-banho-de-ouro-500g.webp"]'::jsonb,
+  500, 'published', 5, NOW()
+FROM brands b WHERE b.slug = 'beunik'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'kit-msm-250ml', 'Kit MSM 250ml', 'Kit capilar',
+  $d30$Kit MSM da Masc Professional, com shampoo e máscara. O título do anúncio informa 250 ml em cada peça, para cabelos quimicamente tratados e quebradiços.
+
+O anúncio cita queratina, colágeno e proteína do trigo. O detalhe do anúncio lista os ingredientes como reconstrutor, queratina, colágeno e proteína do trigo, e o número de registro da Anvisa 343/03.$d30$,
+  $d31$Kit MSM, shampoo e máscara, 250 ml cada. Queratina, colágeno e proteína do trigo.$d31$,
+  '["/products/kit-msm-250ml.webp"]'::jsonb,
+  500, 'published', 23, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
+  "volumeMl" = EXCLUDED."volumeMl", status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'perfume-capilar-lavie-15ml', 'Perfume capilar LaVie Este Belle 15ml', 'Perfume capilar',
+  $d32$Perfume capilar LaVie Este Belle, 15 ml, vendido pelo Grupo Masc Professional. O anúncio descreve um perfume capilar feminino antiodor, com brilho e reparo das pontas.
+
+O detalhe do anúncio lista o ingrediente como fragrância. Ainda não há foto deste frasco no catálogo.$d32$,
+  $d33$O anúncio indica aplicar no cabelo, no uso diário, para aroma e cabelo fresco.$d33$,
+  $d34$Perfume capilar LaVie Este Belle, 15 ml.$d34$,
+  '[]'::jsonb,
+  15, 'published', 24, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published', "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", status, "sortOrder", "publishedAt"
+)
+SELECT b.id, 'selante-matizadora-500g', 'Selante Matizadora 500g', 'Tratamento capilar',
+  $d35$Selante Matizadora da Masc Professional, 500 g. No pote: proteínas da mandioca, ojon oil e cistina.
+
+O anúncio chama o produto de Selante D'Luxe e de Selante Botox com matizador. Descreve alinhamento, redução de volume, hidratação, brilho e maciez, com aminoácidos e óleos, para cabelos naturais, quimicamente tratados, coloridos ou com progressiva. Para loiros, descoloridos ou com mechas, o anúncio descreve efeito matizador contra o amarelado.$d35$,
+  $d36$O anúncio não descreve a quantidade nem o tempo de aplicação.$d36$,
+  $d37$Selante Matizadora Masc Professional, 500 g.$d37$,
+  '["/products/selante-matizadora-500g.webp"]'::jsonb,
+  500, 'published', 25, NOW()
+FROM brands b WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines", "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls", "netWeightGrams" = EXCLUDED."netWeightGrams",
+  status = 'published', "updatedAt" = NOW();
+
 INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "compareAtCents", "commissionCents", promo)
 SELECT p.id, v.price, v.compare_at, 0, TRUE
 FROM brand_products p
@@ -826,7 +900,11 @@ JOIN (VALUES
   ('xicle', 'finalizador-cacheadas-xicle-livre-500g', 8500, 12000),
   ('xicle', 'mascara-girl-power-500g', 9400, 12900),
   ('xicle', 'mascara-mxtd-500g', 6400, 9900),
-  ('xicle', 'mascara-desmaia-cabelo-500g', 9400, 12900)
+  ('xicle', 'mascara-desmaia-cabelo-500g', 9400, 12900),
+  ('beunik', 'mascara-banho-de-ouro-500g', 4490, 7990),
+  ('masc-professional-hair', 'kit-msm-250ml', 1500, 3000),
+  ('masc-professional-hair', 'perfume-capilar-lavie-15ml', 1495, 2990),
+  ('masc-professional-hair', 'selante-matizadora-500g', 3000, 6000)
 ) AS v(brand_slug, product_slug, price, compare_at)
   ON b.slug = v.brand_slug AND p.slug = v.product_slug
 ON CONFLICT ("brandProductId") DO UPDATE SET
