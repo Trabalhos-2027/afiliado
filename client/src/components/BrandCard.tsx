@@ -64,7 +64,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
       href={`/marcas/${brand.slug}`}
       className="flex h-full min-h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
-      <div className="aspect-square bg-white p-3">
+      <div className="aspect-square shrink-0 bg-white p-3">
         {image ? (
           <img src={image} alt="" className="h-full w-full object-contain" />
         ) : (
@@ -76,9 +76,9 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
           </div>
         )}
       </div>
-      <div className="mt-auto flex min-h-[72px] flex-col justify-between px-3 pb-3">
+      <div className="flex h-[72px] shrink-0 flex-col justify-between px-3 pb-3">
         <h3 className="line-clamp-2 h-10 text-sm leading-5 text-neutral-800">{brand.name}</h3>
-        {countLabel ? <p className="text-sm leading-5 text-neutral-500">{countLabel}</p> : <span className="h-5" />}
+        <p className="h-5 truncate text-sm leading-5 text-neutral-500">{countLabel ?? ""}</p>
       </div>
     </Link>
   );

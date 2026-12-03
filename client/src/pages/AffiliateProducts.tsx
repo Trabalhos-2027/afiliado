@@ -58,7 +58,7 @@ export default function AffiliateProducts() {
           const showPromo = Boolean(product.promo || product.compareAtCents);
           return (
             <article key={product.id} className="flex h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm">
-              <div className="relative aspect-square bg-white p-3">
+              <div className="relative aspect-square shrink-0 bg-white p-3">
                 {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
                 {showPromo && (
                   <span className="absolute right-3 top-3 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">

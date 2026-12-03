@@ -50,10 +50,10 @@ export default function Storefront() {
           const image = product.imageUrls[0];
           return (
             <Link key={product.id} href={`/oferta/${product.brandSlug}/${product.slug}${suffix}`} className="flex h-full min-h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                <div className="aspect-square bg-white p-3">
+                <div className="aspect-square shrink-0 bg-white p-3">
                   {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
                 </div>
-                <div className="mt-auto flex min-h-[92px] flex-col justify-between px-3 pb-3">
+                <div className="flex h-[92px] shrink-0 flex-col justify-between px-3 pb-3">
                   <h2 className="line-clamp-2 h-10 text-sm leading-5 text-neutral-800">{product.name}</h2>
                   <p className="text-base font-semibold leading-5 text-neutral-950">{formatBrl(product.priceCents ?? 0)}</p>
                   <ProductSaleMeta soldCount={product.soldCount} />

@@ -45,7 +45,7 @@ export default function BrandDetail() {
   const accent = brand.accentColor ?? "var(--accent)";
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
+    <div className="space-y-8 max-w-6xl mx-auto">
       <Link href="/marcas">
         <a className="text-sm text-muted-foreground hover:text-foreground">← Marcas e produtos</a>
       </Link>
@@ -98,25 +98,27 @@ export default function BrandDetail() {
         {products.length === 0 ? (
           <Card className="p-6 text-sm text-muted-foreground">Nenhum produto publicado para esta marca ainda.</Card>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {products.map(product => (
-              <Link key={product.id} href={`/marcas/${brand.slug}/${product.slug}`}>
-                <a className="block overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
-                  <div className="aspect-[4/3] bg-muted flex items-center justify-center overflow-hidden">
-                    {product.imageUrls[0] ? (
-                      <img src={product.imageUrls[0]} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
-                    ) : (
-                      <Package className="h-8 w-8 text-muted-foreground/50" />
-                    )}
-                  </div>
-                  <div className="p-4">
-                    {product.category && <p className="text-xs text-muted-foreground">{product.category}</p>}
-                    <h3 className="font-semibold">{product.name}</h3>
-                    {product.description && (
-                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
-                    )}
-                  </div>
-                </a>
+              <Link
+                key={product.id}
+                href={`/marcas/${brand.slug}/${product.slug}`}
+                className="flex h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="aspect-square shrink-0 bg-white p-3">
+                  {product.imageUrls[0] ? (
+                    <img src={product.imageUrls[0]} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <Package className="h-8 w-8 text-neutral-300" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex h-24 shrink-0 flex-col gap-1 px-3 pb-3">
+                  <p className="h-4 truncate text-xs leading-4 text-neutral-500">{product.category ?? ""}</p>
+                  <h3 className="line-clamp-2 h-10 text-sm font-semibold leading-5 text-neutral-800">{product.name}</h3>
+                  <p className="line-clamp-1 h-5 text-sm leading-5 text-neutral-500">{product.description ?? ""}</p>
+                </div>
               </Link>
             ))}
           </div>
