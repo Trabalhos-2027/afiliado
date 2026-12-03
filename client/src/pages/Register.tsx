@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { APP_NAME } from "@/const";
 import { useCep } from "@/hooks/useCep";
 import { applyAuthSession } from "@/lib/authSession";
 import { formatTrpcErrorMessage } from "@/lib/formatTrpcError";
@@ -44,7 +43,16 @@ export default function Register() {
     instagramHandle: "",
     currentFollowers: "",
     platformObjective: "",
+    phone: "",
+    cpf: "",
+    pixKey: "",
+    contactEmail: "",
+    referredByUsername: "",
+    state: "",
   });
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptAffiliate, setAcceptAffiliate] = useState(false);
+  const [acceptLgpd, setAcceptLgpd] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [photoMime, setPhotoMime] = useState<string | undefined>();
@@ -100,6 +108,10 @@ export default function Register() {
       setError("As senhas não coincidem");
       return;
     }
+    if (!acceptTerms || !acceptAffiliate || !acceptLgpd) {
+      setError("Aceite os termos de uso, o termo de afiliação e o termo de LGPD");
+      return;
+    }
     try {
       const session = await register.mutateAsync({
         username: form.username.trim(),
@@ -116,6 +128,14 @@ export default function Register() {
         instagramHandle: form.instagramHandle,
         currentFollowers: parseInt(form.currentFollowers || "0", 10),
         platformObjective: form.platformObjective,
+        phone: form.phone.replace(/\D/g, ""),
+        cpf: form.cpf.replace(/\D/g, ""),
+        pixKey: form.pixKey.trim(),
+        contactEmail: form.contactEmail.trim(),
+        referredByUsername: form.referredByUsername.trim(),
+        acceptTerms: true,
+        acceptAffiliate: true,
+        acceptLgpd: true,
         profileImageBase64: photoBase64 ?? undefined,
         profileImageMime: photoMime,
         interests,
@@ -145,7 +165,9 @@ export default function Register() {
             <AppLogo background="light" height={78} href={null} />
           </div>
           <h1 className="text-xl font-semibold">Criar conta</h1>
-          <p className="text-sm text-muted-foreground">Cadastro em {APP_NAME}</p>
+          <p className="text-sm text-muted-foreground">
+            A conta de creator abre com o usuário de quem te indicou.
+          </p>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-6">
@@ -167,8 +189,34 @@ export default function Register() {
 
           {/* Acesso */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="referrer">Usuário de quem te indicou *</Label>
+              <Input
+                id="referrer"
+                required
+                value={form.referredByUsername}
+                onChange={e => update("referredByUsername", e.target.value)}
+                placeholder="usuario.da.pessoa"
+              />
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="username">Usuário *</Label>
+              <Label htmlFor="email">E-mail *</Label>
+              <Input id="email" type="email" required value={form.contactEmail} onChange={e => update("contactEmail", e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Telefone com DDD *</Label>
+              <Input id="phone" required inputMode="tel" value={form.phone} onChange={e => update("phone", e.target.value)} placeholder="11999999999" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cpf">CPF *</Label>
+              <Input id="cpf" required inputMode="numeric" value={form.cpf} onChange={e => update("cpf", e.target.value)} placeholder="000.000.000-00" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pix">Chave Pix *</Label>
+              <Input id="pix" required value={form.pixKey} onChange={e => update("pixKey", e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="username">Seu usuário *</Label>
               <Input
                 id="username"
                 required
@@ -219,6 +267,10 @@ export default function Register() {
                 <Label htmlFor="city">Cidade *</Label>
                 <Input id="city" required value={form.city} onChange={e => update("city", e.target.value)} />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="state">UF *</Label>
+                <Input id="state" required maxLength={2} value={form.state} onChange={e => update("state", e.target.value.toUpperCase())} placeholder="SP" />
+              </div>
             </div>
           </div>
 
@@ -228,7 +280,7 @@ export default function Register() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="age">Idade *</Label>
-                <Input id="age" type="number" required min={13} max={120} value={form.age} onChange={e => update("age", e.target.value)} />
+                <Input id="age" type="number" required min={18} max={120} value={form.age} onChange={e => update("age", e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="followers">Seguidores atuais *</Label>
@@ -275,14 +327,28 @@ export default function Register() {
             </p>
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          <div className="space-y-3 text-sm">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} className="mt-1" />
+              <span>
+                Li e aceito os <Link href="/termos" className="text-accent hover:underline">termos de uso</Link>.
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={acceptAffiliate} onChange={e => setAcceptAffiliate(e.target.checked)} className="mt-1" />
+              <span>
+                Li e aceito o <Link href="/afiliacao" className="text-accent hover:underline">termo de afiliação</Link>.
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={acceptLgpd} onChange={e => setAcceptLgpd(e.target.checked)} className="mt-1" />
+              <span>
+                Li e aceito o <Link href="/lgpd" className="text-accent hover:underline">termo de LGPD</Link>.
+              </span>
+            </label>
+          </div>
 
-          <p className="text-xs text-muted-foreground text-center">
-            Ao criar conta, você concorda com os{" "}
-            <Link href="/termos" className="text-accent hover:underline">Termos de Serviço</Link>
-            {" e a "}
-            <Link href="/privacidade" className="text-accent hover:underline">Política de Privacidade</Link>.
-          </p>
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <Button type="submit" className="w-full btn-primary" disabled={register.isPending}>
             {register.isPending ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Criando conta…</> : "Criar conta"}

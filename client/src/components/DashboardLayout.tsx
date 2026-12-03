@@ -4,10 +4,11 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { SidebarNav } from "@/components/SidebarNav";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { trpc } from "@/lib/trpc";
 import { getLoginUrl } from "@/lib/supabase";
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 
 function SidebarFooter({
   name,
@@ -30,6 +31,47 @@ function SidebarFooter({
       >
         <LogOut className="h-4 w-4 mr-2" />
         Sair
+      </Button>
+    </div>
+  );
+}
+
+function EntryConsent({ children }: { children: React.ReactNode }) {
+  const utils = trpc.useUtils();
+  const legal = trpc.auth.legal.useQuery();
+  const accept = trpc.auth.acceptLegal.useMutation({
+    onSuccess: () => utils.auth.legal.invalidate(),
+  });
+  const [terms, setTerms] = useState(false);
+  const [affiliate, setAffiliate] = useState(false);
+  const [lgpd, setLgpd] = useState(false);
+
+  if (legal.isLoading || !legal.data?.needsAcceptance) return <>{children}</>;
+
+  return (
+    <div className="mx-auto max-w-lg space-y-4 py-8">
+      <h1 className="text-2xl font-semibold">Aceite para entrar</h1>
+      <p className="text-sm text-muted-foreground">
+        Quem já tem conta também assina os termos de uso, o termo de afiliação e o termo de LGPD antes de usar a plataforma.
+      </p>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} className="mt-1" />
+        <span>Li e aceito os <Link href="/termos" className="underline">termos de uso</Link>.</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={affiliate} onChange={e => setAffiliate(e.target.checked)} className="mt-1" />
+        <span>Li e aceito o <Link href="/afiliacao" className="underline">termo de afiliação</Link>.</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={lgpd} onChange={e => setLgpd(e.target.checked)} className="mt-1" />
+        <span>Li e aceito o <Link href="/lgpd" className="underline">termo de LGPD</Link>.</span>
+      </label>
+      <Button
+        className="btn-primary"
+        disabled={!terms || !affiliate || !lgpd || accept.isPending}
+        onClick={() => accept.mutate({ acceptTerms: true, acceptAffiliate: true, acceptLgpd: true })}
+      >
+        Assinar e entrar
       </Button>
     </div>
   );
@@ -150,7 +192,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
         <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
           <BackButton fallback="/dashboard" className="mb-4" />
-          {children}
+          <EntryConsent>{children}</EntryConsent>
         </main>
       </div>
     </div>

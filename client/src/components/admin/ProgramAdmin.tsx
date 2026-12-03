@@ -109,7 +109,7 @@ export function ProgramAdmin() {
       <Card className="p-5 space-y-3">
         <h2 className="font-semibold">Pontos do regulamento</h2>
         <p className="text-sm text-muted-foreground">
-          Os pontos são trocados por produto. Estes números valem para stories, feed, reels e vendas. As metas em si ficam em Missões.
+          Os pontos são trocados por produto e, nessa troca, a pessoa paga só o frete. Saque em dinheiro desconta R$ 3,50 mais 3%.
         </p>
         {draft && (
           <div className="grid gap-3 sm:grid-cols-2">

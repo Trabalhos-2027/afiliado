@@ -19,7 +19,7 @@ export const AFFILIATE_CONTRACT_CLAUSES: ContractClause[] = [
   },
   {
     title: "3. COMISSÕES E PAGAMENTO",
-    body: "As comissões são calculadas sobre pedidos pagos e não cancelados, pelas taxas vigentes no portal na data do pedido, e pagas via Pix na chave cadastrada pela PARTICIPANTE, respeitado o prazo e o valor mínimo de saque informados no portal.",
+    body: "As comissões são calculadas sobre pedidos pagos e não cancelados, pelas taxas vigentes no portal na data do pedido. No saque via Pix, desconta-se R$ 3,50 mais 3% do valor. Na troca por produto não há essa taxa: a participante paga apenas o frete.",
   },
   {
     title: "4. CONDUTA",
@@ -60,6 +60,19 @@ export const DEFAULT_POINT_RULES = {
 
 export type PointRules = typeof DEFAULT_POINT_RULES;
 
+export const WITHDRAWAL_FIXED_CENTS = 350;
+export const WITHDRAWAL_PERCENT = 3;
+
+export function withdrawalFeeCents(grossCents: number) {
+  const gross = Math.max(0, Math.round(grossCents));
+  return WITHDRAWAL_FIXED_CENTS + Math.round((gross * WITHDRAWAL_PERCENT) / 100);
+}
+
+export function withdrawalNetCents(grossCents: number) {
+  const gross = Math.max(0, Math.round(grossCents));
+  return Math.max(0, gross - withdrawalFeeCents(gross));
+}
+
 export function formatMention(handle: string | null | undefined) {
   const clean = (handle ?? "").trim().replace(/^@/, "");
   return clean ? `@${clean}` : "o @ oficial da marca";
@@ -84,6 +97,6 @@ export function pointsRegulation(handle: string | null | undefined, rules: Point
       `As ${rules.redeemMinSales} vendas mínimas correspondem a ${salesPointsFromMinimum} pontos e integram a meta mensal. Os ${remaining} pontos restantes podem vir da publicação de conteúdos ou de vendas adicionais.`,
       "O cumprimento de apenas um dos requisitos não dá direito à troca: é preciso atingir a pontuação mínima e o número mínimo de vendas aprovadas.",
     ],
-    redeem: `Quem cumprir os critérios escolhe os produtos liberados pela marca (até ${rules.redeemItemLimit} ${rules.redeemItemLimit === 1 ? "item" : "itens"}) em até ${rules.redeemDays} dias depois do fechamento do mês. Sem escolha nesse prazo, a troca do mês expira. O valor em pontos de cada produto é definido manualmente pela equipe.`,
+    redeem: `Quem cumprir os critérios escolhe os produtos liberados pela marca (até ${rules.redeemItemLimit} ${rules.redeemItemLimit === 1 ? "item" : "itens"}) em até ${rules.redeemDays} dias depois do fechamento do mês. Sem escolha nesse prazo, a troca do mês expira. Cada R$ 1 do preço vale 25 pontos. Troca por produto não tem taxa de saque: paga-se apenas o frete. Saque em dinheiro desconta R$ 3,50 mais 3%.`,
   };
 }

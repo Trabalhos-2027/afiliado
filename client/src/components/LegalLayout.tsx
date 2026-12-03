@@ -31,10 +31,13 @@ export function LegalLayout({
           </p>
           <div className="flex flex-wrap gap-4">
             <Link href="/termos" className="hover:text-foreground hover:underline">
-              Termos de Serviço
+              Termos de uso
             </Link>
-            <Link href="/privacidade" className="hover:text-foreground hover:underline">
-              Política de Privacidade
+            <Link href="/afiliacao" className="hover:text-foreground hover:underline">
+              Termo de afiliação
+            </Link>
+            <Link href="/lgpd" className="hover:text-foreground hover:underline">
+              LGPD
             </Link>
             <Link href="/" className="hover:text-foreground hover:underline">
               Início

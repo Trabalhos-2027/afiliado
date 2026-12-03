@@ -101,163 +101,128 @@ export function ProductLanding({
       .filter(Boolean)
       .flatMap(part => part.split(/(?<=\.)\s+/).map(sentence => sentence.trim()).filter(Boolean));
   }, [product.description]);
-  const hook = story[0] ?? product.name;
-  const points = story.slice(1, 4);
+  const nameKey = product.name.toLowerCase().slice(0, 16);
+  const lead = story.find(sentence => {
+    const text = sentence.toLowerCase();
+    return sentence.length > 48 && !text.startsWith(nameKey);
+  });
+  const body = story.filter(sentence => sentence !== lead);
   const steps = useMemo(() => linesOf(product.usageGuidelines).map(usefulLine).filter(Boolean), [product.usageGuidelines]);
   const facts = useMemo(() => linesOf(product.approvedInfo).map(usefulLine).filter(Boolean), [product.approvedInfo]);
 
   return (
-    <div className="min-h-screen bg-[#f4f1ee] text-neutral-950">
-      <div className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:pb-10 md:pt-8">
-        {off ? (
-          <p
-            className="mx-auto mb-4 w-fit rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-[0.14em]"
-            style={{ backgroundColor: accent, color: ink }}
-          >
-            {off}% off nesta página
-          </p>
-        ) : null}
-
-        <section className="grid items-center gap-6 overflow-hidden rounded-[2rem] bg-white shadow-[0_20px_60px_rgba(28,25,23,0.08)] md:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative min-h-[320px] md:min-h-[560px]" style={{ backgroundColor: softTint(accent, 0.16) }}>
-            {image ? (
-              <img src={image} alt={product.name} className="absolute inset-0 h-full w-full object-contain p-8 md:p-12" />
+    <div className="min-h-screen bg-white text-neutral-950">
+      <div className="mx-auto grid max-w-5xl items-center gap-8 px-5 pb-28 pt-8 md:grid-cols-2 md:gap-14 md:pb-16 md:pt-14">
+        <div className="relative aspect-square overflow-hidden rounded-[2rem]" style={{ backgroundColor: softTint(accent, 0.14) }}>
+          {image ? <img src={image} alt={product.name} className="h-full w-full object-contain p-8" /> : null}
+          {off ? (
+            <span className="absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: accent, color: ink }}>
+              −{off}%
+            </span>
+          ) : null}
+        </div>
+        <div>
+          <div className="flex items-center gap-3">
+            {product.logoUrl ? <img src={product.logoUrl} alt="" className="h-9 w-auto object-contain" /> : null}
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{product.brandName}</p>
+          </div>
+          <h1 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">{product.name}</h1>
+          {size ? <p className="mt-2 text-sm text-neutral-500">{size}</p> : null}
+          {lead ? <p className="mt-5 text-lg leading-8 text-neutral-700">{lead}</p> : null}
+          <div className="mt-6 flex items-end gap-3">
+            {product.priceCents ? <p className="text-4xl font-semibold tracking-tight">{formatBrl(price)}</p> : <p className="text-sm text-neutral-500">Este produto ainda não está à venda.</p>}
+            {product.compareAtCents && product.compareAtCents > price ? (
+              <p className="mb-1 text-lg text-neutral-400 line-through">{formatBrl(product.compareAtCents)}</p>
             ) : null}
           </div>
-          <div className="flex flex-col px-6 py-8 md:px-10 md:py-12">
-            <div className="flex items-center gap-3">
-              {product.logoUrl ? (
-                <img src={product.logoUrl} alt="" className="h-8 w-auto object-contain" />
-              ) : (
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{product.brandName}</span>
-              )}
-              {size ? <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-600">{size}</span> : null}
-            </div>
-            <p className="mt-6 text-sm font-medium uppercase tracking-[0.16em]" style={{ color: accent }}>
-              {product.brandName}
-            </p>
-            <h1 className="mt-2 text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">{hook}</h1>
-            {hook !== product.name ? <p className="mt-3 text-lg text-neutral-500">{product.name}</p> : null}
-            <div className="mt-6 flex items-end gap-3">
-              {product.priceCents ? (
-                <p className="text-4xl font-semibold tracking-tight">{formatBrl(price)}</p>
-              ) : (
-                <p className="text-sm text-neutral-500">Este produto ainda não está à venda.</p>
-              )}
-              {product.compareAtCents && product.compareAtCents > price ? (
-                <p className="mb-1 text-lg text-neutral-400 line-through">{formatBrl(product.compareAtCents)}</p>
-              ) : null}
-            </div>
+          <div className="mt-2">
             <ProductSaleMeta soldCount={product.soldCount} />
-            <button
-              type="button"
-              disabled={!product.priceCents || pending}
-              onClick={onBuy}
-              className="mt-6 flex h-14 items-center justify-center rounded-full text-base font-semibold disabled:opacity-60"
-              style={{ backgroundColor: accent, color: ink }}
-            >
-              {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Quero este produto"}
-            </button>
-            <label className="mt-4 block">
-              <span className="mb-1 block text-xs uppercase tracking-[0.14em] text-neutral-400">Cupom</span>
-              <input
-                value={coupon}
-                placeholder="Se você tiver um código"
-                className="h-12 w-full rounded-2xl border border-neutral-200 bg-neutral-50 px-4 text-sm outline-none focus:border-neutral-900"
-                onChange={event => onCoupon(event.target.value.toUpperCase())}
-              />
-            </label>
           </div>
-        </section>
+          <button
+            type="button"
+            disabled={!product.priceCents || pending}
+            onClick={onBuy}
+            className="mt-6 flex h-14 w-full items-center justify-center rounded-full text-base font-semibold disabled:opacity-60"
+            style={{ backgroundColor: accent, color: ink }}
+          >
+            {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Comprar"}
+          </button>
+          <input
+            value={coupon}
+            placeholder="Cupom, se você tiver"
+            aria-label="Cupom"
+            className="mt-3 h-12 w-full rounded-full border border-neutral-200 px-4 text-sm outline-none focus:border-neutral-900"
+            onChange={event => onCoupon(event.target.value.toUpperCase())}
+          />
+        </div>
+      </div>
 
-        {points.length > 0 ? (
-          <section className="mt-8 grid gap-3 md:grid-cols-3">
-            {points.map(point => (
-              <article key={point} className="rounded-[1.5rem] bg-white p-6">
-                <span className="mb-4 block h-1.5 w-10 rounded-full" style={{ backgroundColor: accent }} />
-                <p className="text-lg font-medium leading-7">{point}</p>
-              </article>
-            ))}
-          </section>
-        ) : null}
-
-        {facts.length > 0 ? (
-          <section className="mt-8 rounded-[2rem] px-6 py-10 text-center md:px-12" style={{ backgroundColor: accent, color: ink }}>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-70">No produto</p>
-            <h2 className="mx-auto mt-3 max-w-3xl text-3xl font-semibold leading-tight md:text-4xl">{facts[0]}</h2>
-            {facts.slice(1).map(fact => (
-              <p key={fact} className="mx-auto mt-3 max-w-2xl text-base leading-7 opacity-80">
-                {fact}
-              </p>
-            ))}
-          </section>
-        ) : null}
-
-        {steps.length > 0 ? (
-          <section className="mt-8 rounded-[2rem] bg-white p-6 md:p-10">
-            <h2 className="text-3xl font-semibold tracking-tight">Como entra na rotina</h2>
-            <ol className="mt-6 grid gap-4 md:grid-cols-3">
-              {steps.map((step, index) => (
-                <li key={step} className="rounded-3xl p-5" style={{ backgroundColor: softTint(accent, 0.1) }}>
-                  <span className="text-sm font-semibold" style={{ color: accent }}>
-                    0{index + 1}
-                  </span>
-                  <p className="mt-3 leading-7">{step}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-
-        <section id="comprar" className="mt-8 grid gap-4 rounded-[2rem] bg-white p-6 md:grid-cols-[1.2fr_0.8fr] md:p-10">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight">Dúvidas antes de levar</h2>
-            <div className="mt-4 divide-y divide-neutral-200">
-              {faqs.map((item, index) => (
-                <div key={item.q}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-between gap-3 py-4 text-left font-medium"
-                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  >
-                    {item.q}
-                    <ChevronDown className={`h-4 w-4 shrink-0 transition ${openFaq === index ? "rotate-180" : ""}`} />
-                  </button>
-                  {openFaq === index ? <p className="pb-4 text-sm leading-6 text-neutral-600">{item.a}</p> : null}
-                </div>
-              ))}
-            </div>
+      {body.length > 0 || facts.length > 0 || steps.length > 0 ? (
+        <div className="border-t border-neutral-100">
+          <div className="mx-auto max-w-2xl space-y-10 px-5 py-12">
+            {body.length > 0 ? (
+              <section className="space-y-4 text-base leading-8 text-neutral-700">
+                {body.map(sentence => (
+                  <p key={sentence}>{sentence}</p>
+                ))}
+              </section>
+            ) : null}
+            {facts.length > 0 ? (
+              <section>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-neutral-400">No rótulo</h2>
+                <ul className="mt-3 space-y-2 text-neutral-800">
+                  {facts.map(fact => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {steps.length > 0 ? (
+              <section>
+                <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-neutral-400">Como usar</h2>
+                <ol className="mt-3 space-y-3">
+                  {steps.map((step, index) => (
+                    <li key={step} className="flex gap-3 leading-7">
+                      <span className="font-semibold" style={{ color: accent }}>{index + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
           </div>
-          <aside className="flex flex-col justify-between rounded-[1.5rem] p-6" style={{ backgroundColor: softTint(accent, 0.12) }}>
-            <div>
-              <p className="text-sm text-neutral-500">{product.name}</p>
-              {product.priceCents ? <p className="mt-2 text-3xl font-semibold">{formatBrl(price)}</p> : null}
-            </div>
-            <button
-              type="button"
-              disabled={!product.priceCents || pending}
-              onClick={onBuy}
-              className="mt-6 flex h-12 items-center justify-center rounded-full text-sm font-semibold disabled:opacity-60"
-              style={{ backgroundColor: accent, color: ink }}
-            >
-              {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Comprar agora"}
-            </button>
-          </aside>
-        </section>
+        </div>
+      ) : null}
 
-        <footer className="mt-8 flex flex-col items-center gap-3 text-center text-xs text-neutral-500">
-          {host ? (
-            <Link href={backHref} className="inline-flex items-center gap-2 text-sm text-neutral-800">
-              <UserAvatar src={host.profileImageUrl} name={host.name || host.username || "Loja"} size={32} />
-              {storeTitle(host)}
-            </Link>
-          ) : (
-            <Link href={backHref} className="text-sm underline">
-              Voltar para a loja
-            </Link>
-          )}
-          <p>Conexões Consultoria e Treinamentos Ltda · CNPJ 45.659.882/0001-50</p>
-        </footer>
+      <div className="border-t border-neutral-100">
+        <div className="mx-auto max-w-2xl px-5 py-10">
+          {faqs.map((item, index) => (
+            <div key={item.q} className="border-b border-neutral-100">
+              <button
+                type="button"
+                className="flex w-full items-center justify-between gap-3 py-4 text-left text-sm font-medium"
+                onClick={() => setOpenFaq(openFaq === index ? null : index)}
+              >
+                {item.q}
+                <ChevronDown className={`h-4 w-4 shrink-0 transition ${openFaq === index ? "rotate-180" : ""}`} />
+              </button>
+              {openFaq === index ? <p className="pb-4 text-sm leading-6 text-neutral-600">{item.a}</p> : null}
+            </div>
+          ))}
+          <footer className="mt-8 flex flex-col items-start gap-3 text-xs text-neutral-500">
+            {host ? (
+              <Link href={backHref} className="inline-flex items-center gap-2 text-sm text-neutral-800">
+                <UserAvatar src={host.profileImageUrl} name={host.name || host.username || "Loja"} size={32} />
+                {storeTitle(host)}
+              </Link>
+            ) : (
+              <Link href={backHref} className="text-sm underline">
+                Voltar para a loja
+              </Link>
+            )}
+            <p>Conexões Consultoria e Treinamentos Ltda · CNPJ 45.659.882/0001-50</p>
+          </footer>
+        </div>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 px-4 py-3 backdrop-blur md:hidden">

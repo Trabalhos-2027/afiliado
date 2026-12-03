@@ -61,6 +61,13 @@ export default function AffiliatePoints() {
         </ul>
       </Card>
 
+      <Card className="p-4 text-sm">
+        <p className="font-semibold">Saque ou produto</p>
+        <p className="mt-2 text-muted-foreground">
+          Saque em dinheiro: R$ 3,50 mais 3% do valor. Troca por produto: só o frete, sem essa taxa.
+        </p>
+      </Card>
+
       <Card className="p-4">
         <h2 className="font-semibold">Produtos para trocar</h2>
         {(data?.products.length ?? 0) === 0 ? (

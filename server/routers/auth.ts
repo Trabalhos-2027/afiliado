@@ -7,10 +7,22 @@ import {
   upsertUser,
 } from "../db";
 import { authEmailForUsername, getSupabaseAdmin } from "../_core/supabaseAdmin";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { normalizeUsername, USERNAME_MAX, USERNAME_MIN, USERNAME_REGEX } from "../../shared/username";
 import { INTEREST_KEYS } from "../../shared/brands";
 import { saveUserPreferences } from "../brandsDb";
+
+function isValidCpf(value: string) {
+  const cpf = value.replace(/\D/g, "");
+  if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+  const digit = (length: number) => {
+    let sum = 0;
+    for (let i = 0; i < length; i++) sum += Number(cpf[i]) * (length + 1 - i);
+    const mod = (sum * 10) % 11;
+    return mod === 10 ? 0 : mod;
+  };
+  return digit(9) === Number(cpf[9]) && digit(10) === Number(cpf[10]);
+}
 
 const registerSchema = z.object({
   username: z
@@ -31,11 +43,20 @@ const registerSchema = z.object({
   number: z.string().optional(),
   neighborhood: z.string().min(1, "Informe o bairro"),
   city: z.string().min(1, "Informe a cidade"),
-  state: z
+  state: z.string().trim().length(2, "Informe a UF").transform(value => value.toUpperCase()),
+  age: z.number().int().min(18, "Para ser creator, a idade mínima é 18 anos").max(120),
+  phone: z.string().trim().regex(/^\d{10,11}$/, "Informe o telefone com DDD"),
+  cpf: z.string().trim().refine(isValidCpf, "CPF inválido"),
+  pixKey: z.string().trim().min(5, "Informe a chave Pix").max(120),
+  contactEmail: z.string().trim().email("E-mail inválido"),
+  referredByUsername: z
     .string()
-    .optional()
-    .transform(s => (s && s.trim().length === 2 ? s.trim().toUpperCase() : undefined)),
-  age: z.number().int().min(13, "Idade mínima: 13").max(120),
+    .trim()
+    .transform(normalizeUsername)
+    .pipe(z.string().min(USERNAME_MIN).max(USERNAME_MAX).regex(USERNAME_REGEX, "Usuário de quem indicou é inválido")),
+  acceptTerms: z.boolean().refine(value => value, "Aceite os termos de uso"),
+  acceptAffiliate: z.boolean().refine(value => value, "Aceite o termo de afiliação"),
+  acceptLgpd: z.boolean().refine(value => value, "Aceite o termo de LGPD"),
   tiktokHandle: z.string().min(1, "Informe seu @ do TikTok"),
   instagramHandle: z.string().min(1, "Informe seu @ do Instagram"),
   currentFollowers: z.number().int().min(0),
@@ -87,6 +108,14 @@ export const authRouter = router({
     if (existing) {
       throw new TRPCError({ code: "CONFLICT", message: "Este usuário já existe" });
     }
+    if (input.referredByUsername === input.username) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "A indicação precisa ser de outra pessoa" });
+    }
+    const referrer = await getUserByUsername(input.referredByUsername);
+    if (!referrer) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "Não encontramos quem te indicou. Confira o usuário." });
+    }
+    const acceptedAt = new Date();
 
     const email = authEmailForUsername(input.username);
     const { data: authData, error: authError } = await admin.auth.admin.createUser({
@@ -141,6 +170,14 @@ export const authRouter = router({
           tiktokHandle: input.tiktokHandle.replace(/^@/, ""),
           instagramHandle: input.instagramHandle.replace(/^@/, ""),
           platformObjective: input.platformObjective,
+          phone: input.phone.replace(/\D/g, ""),
+          cpf: input.cpf.replace(/\D/g, ""),
+          pixKey: input.pixKey.trim(),
+          contactEmail: input.contactEmail.trim().toLowerCase(),
+          referredByUserId: referrer.id,
+          acceptedTermsAt: acceptedAt,
+          acceptedAffiliateAt: acceptedAt,
+          acceptedLgpdAt: acceptedAt,
         });
 
         const target = 2000;
@@ -191,6 +228,35 @@ export const authRouter = router({
       });
     }
   }),
+
+  legal: protectedProcedure.query(async ({ ctx }) => {
+    try {
+      const { getCreatorProfile } = await import("../db");
+      const profile = await getCreatorProfile(ctx.user.id);
+      const needsAcceptance = !profile?.acceptedTermsAt || !profile.acceptedAffiliateAt || !profile.acceptedLgpdAt;
+      return { needsAcceptance };
+    } catch {
+      return { needsAcceptance: false };
+    }
+  }),
+
+  acceptLegal: protectedProcedure
+    .input(
+      z.object({
+        acceptTerms: z.boolean().refine(value => value, "Aceite os termos de uso"),
+        acceptAffiliate: z.boolean().refine(value => value, "Aceite o termo de afiliação"),
+        acceptLgpd: z.boolean().refine(value => value, "Aceite o termo de LGPD"),
+      })
+    )
+    .mutation(async ({ ctx }) => {
+      const acceptedAt = new Date();
+      await upsertCreatorProfile(ctx.user.id, {
+        acceptedTermsAt: acceptedAt,
+        acceptedAffiliateAt: acceptedAt,
+        acceptedLgpdAt: acceptedAt,
+      });
+      return { ok: true };
+    }),
 
   login: publicProcedure
     .input(

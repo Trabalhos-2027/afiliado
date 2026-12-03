@@ -21,6 +21,8 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
+import AffiliateTerms from "./pages/AffiliateTerms";
+import LgpdConsent from "./pages/LgpdConsent";
 import FirstStep from "./pages/FirstStep";
 import FirstStepLesson from "./pages/FirstStepLesson";
 import DeepDive from "./pages/DeepDive";
@@ -140,6 +142,8 @@ function Router() {
       <Route path={"/login"} component={Login} />
       <Route path={"/cadastro"} component={Register} />
       <Route path={"/termos"} component={TermsOfService} />
+      <Route path={"/afiliacao"} component={AffiliateTerms} />
+      <Route path={"/lgpd"} component={LgpdConsent} />
       <Route path={"/privacidade"} component={PrivacyPolicy} />
       <Route path={"/dashboard"} component={DashboardPage} />
       <Route path={"/afiliado/desafios"}>{() => <Redirect to="/growth/missions" />}</Route>
