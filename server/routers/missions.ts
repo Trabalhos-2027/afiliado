@@ -12,8 +12,9 @@ import {
   saveMission,
   submitMissionProof,
 } from "../db";
-import { permissionProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { permissionProcedure, protectedProcedure, publicProcedure, router, viewProcedure } from "../_core/trpc";
 
+const viewMissions = viewProcedure(ADMIN_PERMISSIONS.LEARNING_MANAGE);
 const adminProcedure = permissionProcedure(ADMIN_PERMISSIONS.LEARNING_MANAGE);
 
 const optionalHttp = z
@@ -90,7 +91,7 @@ export const missionsRouter = router({
     }),
 
   admin: router({
-    list: adminProcedure.query(async () => adminListMissions()),
+    list: viewMissions.query(async () => adminListMissions()),
 
     save: adminProcedure
       .input(
@@ -117,7 +118,7 @@ export const missionsRouter = router({
         }
       }),
 
-    submissions: adminProcedure
+    submissions: viewMissions
       .input(z.object({ pendingOnly: z.boolean().optional() }).optional())
       .query(async ({ input }) => adminListMissionSubmissions(input)),
 

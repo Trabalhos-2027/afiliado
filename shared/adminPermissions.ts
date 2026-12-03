@@ -16,16 +16,16 @@ export type AdminPermission = (typeof ADMIN_PERMISSIONS)[keyof typeof ADMIN_PERM
 export const ALL_ADMIN_PERMISSIONS = Object.values(ADMIN_PERMISSIONS);
 
 export const ADMIN_PERMISSION_LABELS: Record<AdminPermission, string> = {
-  "analytics.view": "Ver analytics da plataforma",
-  "users.manage": "Gerenciar usuários e permissões",
+  "analytics.view": "Ver os números da plataforma",
+  "users.manage": "Alterar usuários",
   "announcements.publish": "Publicar avisos",
   "punishments.publish": "Publicar punições",
-  "community.moderate": "Moderar comunidade (posts)",
-  "trainings.manage": "Gerenciar treinamentos",
-  "learning.manage": "Gerenciar trilhas de aprendizado",
-  "shop.manage": "Gerenciar loja e pedidos",
-  "brands.manage": "Gerenciar marcas e produtos",
-  "campaigns.manage": "Gerenciar campanhas e candidaturas",
+  "community.moderate": "Apagar posts da comunidade",
+  "trainings.manage": "Alterar treinamentos",
+  "learning.manage": "Alterar trilhas e missões",
+  "shop.manage": "Alterar a loja e os pedidos",
+  "brands.manage": "Alterar marcas e produtos",
+  "campaigns.manage": "Alterar campanhas e candidaturas",
 };
 
 export const ADMIN_PERMISSION_GROUPS: { title: string; keys: AdminPermission[] }[] = [

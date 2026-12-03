@@ -16,7 +16,8 @@ export function useAdminAccess() {
   const canManageAdmins = data?.canManageAdmins ?? false;
 
   function can(permission: string) {
-    return isAdmin || permissions.includes(permission);
+    if (isSuperAdmin) return true;
+    return permissions.includes(permission);
   }
 
   return {

@@ -203,24 +203,24 @@ function UsersTab({ canManageAdmins }: { canManageAdmins: boolean }) {
                       </Button>
                     </Link>
                   )}
+                  {canManageAdmins && u.username?.toLowerCase() !== "conelheiros" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openPermissions(u.id, u.permissions)}
+                    >
+                      O que pode alterar
+                    </Button>
+                  )}
                   {canManageAdmins && u.role !== "admin" && u.username?.toLowerCase() !== "conelheiros" && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openPermissions(u.id, u.permissions)}
-                      >
-                        Permissões
-                      </Button>
-                      <Button
-                        size="sm"
-                        className="btn-primary"
-                        onClick={() => updateRole.mutate({ userId: u.id, role: "admin" })}
-                        disabled={updateRole.isPending}
-                      >
-                        Tornar admin
-                      </Button>
-                    </>
+                    <Button
+                      size="sm"
+                      className="btn-primary"
+                      onClick={() => updateRole.mutate({ userId: u.id, role: "admin" })}
+                      disabled={updateRole.isPending}
+                    >
+                      Tornar admin
+                    </Button>
                   )}
                   {u.role === "admin" && (
                     <span className="text-xs font-medium text-accent px-2 py-1 rounded-full bg-accent/10">
@@ -270,6 +270,9 @@ function UsersTab({ canManageAdmins }: { canManageAdmins: boolean }) {
                       </div>
                     </div>
                   ))}
+                  <p className="text-xs text-muted-foreground">
+                    A pessoa vê o painel inteiro. Estas marcas definem só o que ela pode alterar.
+                  </p>
                   <div className="flex gap-2">
                     <Button
                       size="sm"
@@ -452,7 +455,13 @@ function LearningTab() {
 
   return (
     <div className="space-y-8">
-      {access.canLearning && <MissionsAdmin />}
+      {access.canLearning ? (
+        <MissionsAdmin />
+      ) : (
+        <OnlyView allow={false}>
+          <MissionsAdmin />
+        </OnlyView>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6">
         <Card className="card-elegant p-5">
@@ -487,7 +496,7 @@ function LearningTab() {
   );
 }
 
-function ModerationTab() {
+function ModerationTab({ readOnly = false }: { readOnly?: boolean }) {
   const utils = trpc.useUtils();
   const { data: posts = [], isLoading } = trpc.admin.moderationPosts.useQuery({ limit: 30 });
 
@@ -517,22 +526,38 @@ function ModerationTab() {
               {p.authorName} (@{p.authorUsername}) · {p.channel} · {p.likes} curtidas · {p.commentCount}{" "}
               com. · {formatRelativeTime(p.createdAt)}
             </span>
-            <Button
-              size="sm"
-              variant="destructive"
-              disabled={deletePost.isPending}
-              onClick={() => {
-                if (confirm("Remover este post permanentemente?")) {
-                  deletePost.mutate({ postId: p.id });
-                }
-              }}
-            >
-              <Trash2 className="h-3.5 w-3.5 mr-1" />
-              Remover
-            </Button>
+            {!readOnly && (
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={deletePost.isPending}
+                onClick={() => {
+                  if (confirm("Remover este post permanentemente?")) {
+                    deletePost.mutate({ postId: p.id });
+                  }
+                }}
+              >
+                <Trash2 className="h-3.5 w-3.5 mr-1" />
+                Remover
+              </Button>
+            )}
           </div>
         </Card>
       ))}
+    </div>
+  );
+}
+
+function OnlyView({ allow, children }: { allow: boolean; children: React.ReactNode }) {
+  if (allow) return <>{children}</>;
+  return (
+    <div className="space-y-3">
+      <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        Você pode ver esta área. Para alterar, o administrador principal precisa marcar essa permissão.
+      </p>
+      <fieldset disabled className="min-w-0">
+        {children}
+      </fieldset>
     </div>
   );
 }
@@ -542,13 +567,15 @@ export default function Admin() {
   const access = useAdminAccess();
   const [tab, setTab] = useState<TabId>("overview");
 
+  const canSeeAll = access.isAdmin || access.isSuperAdmin;
   const visibleTabs = useMemo(
     () =>
       TABS.filter(t => {
-        if (t.id === "overview") return access.isAdmin || access.canViewAnalytics;
+        if (canSeeAll) return true;
+        if (t.id === "overview") return access.canViewAnalytics;
         return !t.perm || t.perm(access);
       }),
-    [access]
+    [access, canSeeAll]
   );
 
   if (access.isLoading) {
@@ -583,9 +610,7 @@ export default function Admin() {
         <p className="text-sm text-muted-foreground mt-1">
           {access.isSuperAdmin
             ? "Conta principal @conelheiros — controle total de admins e permissões"
-            : access.isAdmin
-              ? "Admin delegado — visão e ferramentas liberadas pelo administrador principal"
-              : "Acesso delegado — use apenas as áreas liberadas para você"}
+            : "Você vê todas as áreas. Só altera o que o administrador principal liberou"}
         </p>
       </div>
 
@@ -611,18 +636,32 @@ export default function Admin() {
         })}
       </div>
 
-      {activeTab === "overview" && (access.isAdmin || access.canViewAnalytics) && <OverviewTab />}
-      {activeTab === "users" && access.canManageUsers && (
+      {activeTab === "overview" && (canSeeAll || access.canViewAnalytics) && <OverviewTab />}
+      {activeTab === "users" && (canSeeAll || access.canManageUsers) && (
         <UsersTab canManageAdmins={access.canManageAdmins} />
       )}
-      {activeTab === "growth" && access.canViewAnalytics && <GrowthTab />}
-      {activeTab === "engagement" && access.canViewAnalytics && <EngagementTab />}
-      {activeTab === "brands" && access.canBrands && <BrandsAdmin />}
-      {activeTab === "campaigns" && access.canCampaigns && <CampaignsAdmin />}
-      {activeTab === "program" && (access.canBrands || access.canCampaigns) && <ProgramAdmin />}
-      {activeTab === "commerce" && (access.canShop || access.canViewAnalytics) && <CommerceTab />}
-      {activeTab === "learning" && (access.canLearning || access.canViewAnalytics) && <LearningTab />}
-      {activeTab === "moderation" && access.canModerate && <ModerationTab />}
+      {activeTab === "growth" && (canSeeAll || access.canViewAnalytics) && <GrowthTab />}
+      {activeTab === "engagement" && (canSeeAll || access.canViewAnalytics) && <EngagementTab />}
+      {activeTab === "brands" && (canSeeAll || access.canBrands) && (
+        <OnlyView allow={access.canBrands}>
+          <BrandsAdmin />
+        </OnlyView>
+      )}
+      {activeTab === "campaigns" && (canSeeAll || access.canCampaigns) && (
+        <OnlyView allow={access.canCampaigns}>
+          <CampaignsAdmin />
+        </OnlyView>
+      )}
+      {activeTab === "program" && (canSeeAll || access.canBrands || access.canCampaigns) && (
+        <OnlyView allow={access.canBrands || access.canCampaigns}>
+          <ProgramAdmin />
+        </OnlyView>
+      )}
+      {activeTab === "commerce" && (canSeeAll || access.canShop || access.canViewAnalytics) && <CommerceTab />}
+      {activeTab === "learning" && (canSeeAll || access.canLearning || access.canViewAnalytics) && <LearningTab />}
+      {activeTab === "moderation" && (canSeeAll || access.canModerate) && (
+        <ModerationTab readOnly={!access.canModerate} />
+      )}
     </div>
   );
 }

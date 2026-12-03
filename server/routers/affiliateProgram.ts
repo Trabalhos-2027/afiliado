@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ADMIN_PERMISSIONS } from "../../shared/adminPermissions";
 import { materialKind, uploadPublicFile } from "../_core/storage";
-import { permissionProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { permissionProcedure, protectedProcedure, publicProcedure, router, viewProcedure } from "../_core/trpc";
 import { ENV } from "../_core/env";
 import { checkInfinitePayPayment, createInfinitePayLink, isInfinitePayConfigured } from "../_core/infinitepay";
 import {
@@ -31,6 +31,7 @@ import {
   setProductPoints,
 } from "../affiliateProgramDb";
 
+const viewStaff = viewProcedure([ADMIN_PERMISSIONS.BRANDS_MANAGE, ADMIN_PERMISSIONS.CAMPAIGNS_MANAGE]);
 const staff = permissionProcedure([ADMIN_PERMISSIONS.BRANDS_MANAGE, ADMIN_PERMISSIONS.CAMPAIGNS_MANAGE]);
 
 const rulesInput = z.object({
@@ -182,7 +183,7 @@ export const affiliateProgramRouter = router({
     }),
 
   admin: router({
-    rules: staff.query(() => getPointRules()),
+    rules: viewStaff.query(() => getPointRules()),
     saveRules: staff.input(rulesInput).mutation(async ({ input }) => {
       try {
         await savePointRules(input);
@@ -191,9 +192,9 @@ export const affiliateProgramRouter = router({
         fail(error);
       }
     }),
-    products: staff.query(() => listProductPoints()),
-    sales: staff.query(() => listSaleCatalog(false)),
-    coproducers: staff.query(() => listCoproducers()),
+    products: viewStaff.query(() => listProductPoints()),
+    sales: viewStaff.query(() => listSaleCatalog(false)),
+    coproducers: viewStaff.query(() => listCoproducers()),
     addCoproducer: staff
       .input(
         z.object({
@@ -218,7 +219,7 @@ export const affiliateProgramRouter = router({
         fail(error);
       }
     }),
-    coupons: staff.query(() => listCoupons()),
+    coupons: viewStaff.query(() => listCoupons()),
     saveCoupon: staff
       .input(
         z.object({
@@ -275,7 +276,7 @@ export const affiliateProgramRouter = router({
           fail(error);
         }
       }),
-    materials: staff.query(() => listMaterials()),
+    materials: viewStaff.query(() => listMaterials()),
     uploadMaterial: staff
       .input(
         z.object({

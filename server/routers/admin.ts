@@ -24,6 +24,7 @@ import {
   protectedProcedure,
   router,
   staffProcedure,
+  viewProcedure,
 } from "../_core/trpc";
 
 export const adminRouter = router({
@@ -39,11 +40,7 @@ export const adminRouter = router({
     };
   }),
 
-  overview: staffProcedure.query(async ({ ctx }) => {
-    const permissions = await resolveUserPermissions(ctx.user);
-    if (!isPlatformAdmin(ctx.user) && !permissions.includes(ADMIN_PERMISSIONS.ANALYTICS_VIEW)) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Sem permissão para ver analytics" });
-    }
+  overview: viewProcedure().query(async () => {
     const [platform, sections] = await Promise.all([
       getAdminPlatformOverview(),
       getAdminSectionCounts(),
@@ -51,7 +48,7 @@ export const adminRouter = router({
     return { platform, sections };
   }),
 
-  users: permissionProcedure(ADMIN_PERMISSIONS.USERS_MANAGE)
+  users: viewProcedure(ADMIN_PERMISSIONS.USERS_MANAGE)
     .input(
       z
         .object({
@@ -132,34 +129,27 @@ export const adminRouter = router({
         });
       }
 
-      if (target.role === "admin") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Remova o papel admin antes de definir permissões parciais",
-        });
-      }
-
       await setUserPermissions(input.userId, input.permissions, ctx.user.id);
       return { success: true };
     }),
 
-  growth: permissionProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW)
+  growth: viewProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW)
     .input(z.object({ limit: z.number().min(1).max(100).default(30) }).optional())
     .query(async ({ input }) => getAdminGrowthLeaders(input?.limit ?? 30)),
 
-  engagement: permissionProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW).query(async () =>
+  engagement: viewProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW).query(async () =>
     getAdminEngagementRecent(20)
   ),
 
-  commerce: permissionProcedure([ADMIN_PERMISSIONS.SHOP_MANAGE, ADMIN_PERMISSIONS.ANALYTICS_VIEW]).query(
+  commerce: viewProcedure([ADMIN_PERMISSIONS.SHOP_MANAGE, ADMIN_PERMISSIONS.ANALYTICS_VIEW]).query(
     async () => getAdminCommerceOverview()
   ),
 
-  learning: permissionProcedure([ADMIN_PERMISSIONS.LEARNING_MANAGE, ADMIN_PERMISSIONS.ANALYTICS_VIEW]).query(
+  learning: viewProcedure([ADMIN_PERMISSIONS.LEARNING_MANAGE, ADMIN_PERMISSIONS.ANALYTICS_VIEW]).query(
     async () => getAdminLearningOverview()
   ),
 
-  moderationPosts: permissionProcedure(ADMIN_PERMISSIONS.COMMUNITY_MODERATE)
+  moderationPosts: viewProcedure(ADMIN_PERMISSIONS.COMMUNITY_MODERATE)
     .input(z.object({ limit: z.number().min(1).max(50).default(30), offset: z.number().min(0).default(0) }).optional())
     .query(async ({ input }) => listAdminPostsForModeration(input?.limit ?? 30, input?.offset ?? 0)),
 

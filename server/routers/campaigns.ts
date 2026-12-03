@@ -21,8 +21,9 @@ import {
   updateCampaign,
 } from "../campaignsDb";
 import { uploadImage } from "../_core/storage";
-import { permissionProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { permissionProcedure, protectedProcedure, publicProcedure, router, viewProcedure } from "../_core/trpc";
 
+const viewCampaigns = viewProcedure(ADMIN_PERMISSIONS.CAMPAIGNS_MANAGE);
 const adminProcedure = permissionProcedure(ADMIN_PERMISSIONS.CAMPAIGNS_MANAGE);
 
 export function campaignsToTrpcError(error: unknown): never {
@@ -190,7 +191,7 @@ export const campaignsRouter = router({
     }),
 
   admin: router({
-    brandOptions: adminProcedure.query(async () => {
+    brandOptions: viewCampaigns.query(async () => {
       try {
         return await listBrandOptionsForCampaigns();
       } catch (error) {
@@ -198,7 +199,7 @@ export const campaignsRouter = router({
       }
     }),
 
-    list: adminProcedure.query(async () => {
+    list: viewCampaigns.query(async () => {
       try {
         return await adminListCampaigns();
       } catch (error) {
@@ -206,7 +207,7 @@ export const campaignsRouter = router({
       }
     }),
 
-    get: adminProcedure.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
+    get: viewCampaigns.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
       try {
         const data = await adminGetCampaign(input.id);
         if (!data) throw new TRPCError({ code: "NOT_FOUND", message: "Campanha não encontrada" });
@@ -236,7 +237,7 @@ export const campaignsRouter = router({
         }
       }),
 
-    listApplications: adminProcedure
+    listApplications: viewCampaigns
       .input(z.object({ campaignId: z.number().int().positive() }))
       .query(async ({ input }) => {
         try {

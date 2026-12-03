@@ -12,26 +12,26 @@ export function isPlatformAdmin(user: Pick<User, "role">): boolean {
   return user.role === "admin";
 }
 
-export async function resolveUserPermissions(user: Pick<User, "id" | "role">): Promise<AdminPermission[]> {
-  if (isPlatformAdmin(user)) return [...ALL_ADMIN_PERMISSIONS];
+export async function resolveUserPermissions(user: Pick<User, "id" | "role" | "username">): Promise<AdminPermission[]> {
+  if (isSuperAdmin(user)) return [...ALL_ADMIN_PERMISSIONS];
   return getUserPermissions(user.id);
 }
 
 export function hasPermission(
-  user: Pick<User, "role">,
+  user: Pick<User, "role" | "username">,
   permissions: AdminPermission[],
   required: AdminPermission
 ): boolean {
-  if (isPlatformAdmin(user)) return true;
+  if (isSuperAdmin(user)) return true;
   return permissions.includes(required);
 }
 
 export function hasAnyPermission(
-  user: Pick<User, "role">,
+  user: Pick<User, "role" | "username">,
   permissions: AdminPermission[],
   required: AdminPermission[]
 ): boolean {
-  if (isPlatformAdmin(user)) return true;
+  if (isSuperAdmin(user)) return true;
   return required.some(p => permissions.includes(p));
 }
 

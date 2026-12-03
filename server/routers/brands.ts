@@ -34,8 +34,9 @@ import {
   updateProduct,
 } from "../brandsDb";
 import { uploadImage } from "../_core/storage";
-import { permissionProcedure, publicProcedure, router } from "../_core/trpc";
+import { permissionProcedure, publicProcedure, router, viewProcedure } from "../_core/trpc";
 
+const viewBrands = viewProcedure(ADMIN_PERMISSIONS.BRANDS_MANAGE);
 const adminProcedure = permissionProcedure(ADMIN_PERMISSIONS.BRANDS_MANAGE);
 
 /** Converte erros de domínio do banco em respostas tRPC. */
@@ -187,9 +188,9 @@ export const brandsRouter = router({
   // Administração — exige a permissão brands.manage (ou admin da plataforma)
   // -------------------------------------------------------------------------
   admin: router({
-    list: adminProcedure.query(async () => adminListBrands()),
+    list: viewBrands.query(async () => adminListBrands()),
 
-    get: adminProcedure.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
+    get: viewBrands.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
       try {
         const data = await adminGetBrand(input.id);
         if (!data) throw new TRPCError({ code: "NOT_FOUND", message: "Marca não encontrada" });

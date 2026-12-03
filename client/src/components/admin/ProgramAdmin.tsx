@@ -332,12 +332,6 @@ function inputToPercent(value: string) {
   return Math.min(100, parsed);
 }
 
-const emptyPartners = () => [
-  { user: "", amount: "" },
-  { user: "", amount: "" },
-  { user: "", amount: "" },
-];
-
 function SaleRow({
   name,
   brandName,
@@ -372,7 +366,8 @@ function SaleRow({
   const [compare, setCompare] = useState(centsToInput(compareAtCents));
   const [commission, setCommission] = useState(centsToPercent(commissionCents, priceCents));
   const [isPromo, setIsPromo] = useState(promo);
-  const [partnerDrafts, setPartnerDrafts] = useState(emptyPartners);
+  const [partnerUser, setPartnerUser] = useState("");
+  const [partnerPercent, setPartnerPercent] = useState("");
 
   function save(nextPromo = isPromo) {
     const nextPrice = inputToCents(price);
@@ -395,10 +390,6 @@ function SaleRow({
         }
       }
     }
-  }
-
-  function updateDraft(index: number, patch: Partial<{ user: string; amount: string }>) {
-    setPartnerDrafts(current => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
   }
 
   return (
@@ -449,42 +440,39 @@ function SaleRow({
             ))}
           </div>
         )}
-        <div className="grid gap-3 lg:grid-cols-3">
-          {partnerDrafts.map((draft, index) => (
-            <div key={index} className="grid grid-cols-[1fr_5.5rem_auto] items-end gap-2">
-              <label>
-                <span className="mb-1 block text-xs text-neutral-500">Usuário</span>
-                <Input
-                  value={draft.user}
-                  aria-label={`Usuário do co-produtor ${index + 1}`}
-                  onChange={event => updateDraft(index, { user: event.target.value })}
-                />
-              </label>
-              <label>
-                <span className="mb-1 block text-xs text-neutral-500">%</span>
-                <Input
-                  value={draft.amount}
-                  inputMode="decimal"
-                  aria-label={`Porcentagem do co-produtor ${index + 1}`}
-                  onChange={event => updateDraft(index, { amount: event.target.value })}
-                />
-              </label>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!draft.user.trim() || inputToPercent(draft.amount) <= 0 || !inputToCents(price)}
-                onClick={() => {
-                  const salePrice = inputToCents(price);
-                  const percent = inputToPercent(draft.amount);
-                  if (!salePrice || percent <= 0) return;
-                  onAddPartner(draft.user.trim(), Math.round((salePrice * percent) / 100));
-                  updateDraft(index, { user: "", amount: "" });
-                }}
-              >
-                Adicionar
-              </Button>
-            </div>
-          ))}
+        <div className="grid grid-cols-[1fr_5.5rem_auto] items-end gap-2">
+          <label>
+            <span className="mb-1 block text-xs text-neutral-500">Usuário</span>
+            <Input
+              value={partnerUser}
+              aria-label="Usuário do co-produtor"
+              onChange={event => setPartnerUser(event.target.value)}
+            />
+          </label>
+          <label>
+            <span className="mb-1 block text-xs text-neutral-500">%</span>
+            <Input
+              value={partnerPercent}
+              inputMode="decimal"
+              aria-label="Porcentagem do co-produtor"
+              onChange={event => setPartnerPercent(event.target.value)}
+            />
+          </label>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!partnerUser.trim() || inputToPercent(partnerPercent) <= 0 || !inputToCents(price)}
+            onClick={() => {
+              const salePrice = inputToCents(price);
+              const percent = inputToPercent(partnerPercent);
+              if (!salePrice || percent <= 0) return;
+              onAddPartner(partnerUser.trim(), Math.round((salePrice * percent) / 100));
+              setPartnerUser("");
+              setPartnerPercent("");
+            }}
+          >
+            Adicionar
+          </Button>
         </div>
       </div>
     </li>

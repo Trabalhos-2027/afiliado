@@ -2,7 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { AdminPermission } from "../../shared/adminPermissions";
 import type { TrpcContext } from "./context";
-import { hasAnyPermission, hasPermission, isPlatformAdmin, resolveUserPermissions } from "./permissions";
+import { hasAnyPermission, hasPermission, isPlatformAdmin, isSuperAdmin, resolveUserPermissions } from "./permissions";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -32,6 +32,23 @@ export const staffProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   }
   return next({ ctx: { ...ctx, permissions } });
 });
+
+export function viewProcedure(required?: AdminPermission | AdminPermission[]) {
+  const requiredList = required == null ? [] : Array.isArray(required) ? required : [required];
+  return protectedProcedure.use(async ({ ctx, next }) => {
+    const permissions = await resolveUserPermissions(ctx.user);
+    const allowed =
+      isSuperAdmin(ctx.user) ||
+      isPlatformAdmin(ctx.user) ||
+      (requiredList.length === 0
+        ? permissions.length > 0
+        : requiredList.some(permission => permissions.includes(permission)));
+    if (!allowed) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "Você não tem acesso a esta área" });
+    }
+    return next({ ctx: { ...ctx, permissions } });
+  });
+}
 
 export function permissionProcedure(required: AdminPermission | AdminPermission[]) {
   const requiredList = Array.isArray(required) ? required : [required];

@@ -36,7 +36,7 @@ function ctxFor(role: "user" | "admin" | null, id = 1): TrpcContext {
     ? {
         id,
         openId: `u-${id}`,
-        username: `u${id}`,
+        username: role === "admin" ? "conelheiros" : `u${id}`,
         email: null,
         name: `U${id}`,
         loginMethod: "supabase",
