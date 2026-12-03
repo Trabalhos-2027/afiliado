@@ -610,7 +610,9 @@ export default function Admin() {
         <p className="text-sm text-muted-foreground mt-1">
           {access.isSuperAdmin
             ? "Conta principal @conelheiros — controle total de admins e permissões"
-            : "Você vê todas as áreas. Só altera o que o administrador principal liberou"}
+            : access.isAdmin
+              ? "Você vê todas as áreas. Só altera o que o administrador principal liberou"
+              : "Você vê e altera só as áreas liberadas para você"}
         </p>
       </div>
 

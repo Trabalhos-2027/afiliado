@@ -40,7 +40,7 @@ export const adminRouter = router({
     };
   }),
 
-  overview: viewProcedure().query(async () => {
+  overview: viewProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW).query(async () => {
     const [platform, sections] = await Promise.all([
       getAdminPlatformOverview(),
       getAdminSectionCounts(),

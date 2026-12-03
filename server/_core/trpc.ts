@@ -19,8 +19,8 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
 });
 
 export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (!isPlatformAdmin(ctx.user)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "Apenas administradores podem fazer isso" });
+  if (!isSuperAdmin(ctx.user)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Apenas o administrador principal pode fazer isso" });
   }
   return next({ ctx });
 });
@@ -37,12 +37,10 @@ export function viewProcedure(required?: AdminPermission | AdminPermission[]) {
   const requiredList = required == null ? [] : Array.isArray(required) ? required : [required];
   return protectedProcedure.use(async ({ ctx, next }) => {
     const permissions = await resolveUserPermissions(ctx.user);
-    const allowed =
-      isSuperAdmin(ctx.user) ||
-      isPlatformAdmin(ctx.user) ||
-      (requiredList.length === 0
-        ? permissions.length > 0
-        : requiredList.some(permission => permissions.includes(permission)));
+    const hasListedPermission =
+      requiredList.length > 0 && requiredList.some(permission => permissions.includes(permission));
+    // Admin delegado pode ver a área. Quem não é admin só entra com a permissão marcada.
+    const allowed = isSuperAdmin(ctx.user) || isPlatformAdmin(ctx.user) || hasListedPermission;
     if (!allowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: "Você não tem acesso a esta área" });
     }

@@ -1563,6 +1563,16 @@ export async function saveMission(input: {
   return inserted[0]!;
 }
 
+export async function deleteMission(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Banco indisponível");
+  const existing = await db.select({ id: missions.id }).from(missions).where(eq(missions.id, id)).limit(1);
+  if (!existing[0]) throw new Error("Missão não encontrada");
+  await db.delete(userMissions).where(eq(userMissions.missionId, id));
+  await db.delete(missions).where(eq(missions.id, id));
+  return { success: true };
+}
+
 export async function submitMissionProof(input: {
   userId: number;
   missionId: number;

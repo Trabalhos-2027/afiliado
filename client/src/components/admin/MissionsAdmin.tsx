@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Plus, Target } from "lucide-react";
+import { Loader2, Plus, Target, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -32,6 +32,19 @@ export function MissionsAdmin() {
       toast.success("Missão salva");
       utils.missions.admin.list.invalidate();
       utils.missions.feed.invalidate();
+      setForm(empty);
+      setEditingId(null);
+    },
+    onError: e => toast.error(e.message),
+  });
+
+  const remove = trpc.missions.admin.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Missão excluída");
+      utils.missions.admin.list.invalidate();
+      utils.missions.admin.submissions.invalidate();
+      utils.missions.feed.invalidate();
+      utils.missions.catalog.invalidate();
       setForm(empty);
       setEditingId(null);
     },
@@ -195,20 +208,32 @@ export function MissionsAdmin() {
       ) : (
         <div className="space-y-2">
           {missions.map(m => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => startEdit(m)}
-              className="w-full text-left rounded-xl border border-border p-3 hover:bg-muted/40"
-            >
-              <div className="flex justify-between gap-2">
-                <p className="font-medium">{m.title}</p>
-                <span className="text-xs text-muted-foreground">{m.isActive ? "Publicada" : "Inativa"}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {(m as { brandName?: string | null }).brandName ?? "Geral do clube"} · {m.reward} pts
-              </p>
-            </button>
+            <div key={m.id} className="flex items-center gap-2 rounded-xl border border-border p-3">
+              <button type="button" onClick={() => startEdit(m)} className="min-w-0 flex-1 text-left">
+                <div className="flex justify-between gap-2">
+                  <p className="font-medium">{m.title}</p>
+                  <span className="text-xs text-muted-foreground">{m.isActive ? "Publicada" : "Inativa"}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {(m as { brandName?: string | null }).brandName ?? "Geral do clube"} · {m.reward} pts
+                </p>
+              </button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="text-destructive"
+                disabled={remove.isPending}
+                aria-label={`Excluir ${m.title}`}
+                onClick={() => {
+                  if (confirm(`Excluir a missão "${m.title}"? Ela sai do catálogo.`)) {
+                    remove.mutate({ id: m.id });
+                  }
+                }}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           ))}
         </div>
       )}

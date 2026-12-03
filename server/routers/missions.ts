@@ -6,6 +6,7 @@ import {
   adminListMissionSubmissions,
   adminListMissions,
   createUserMission,
+  deleteMission,
   getAllMissions,
   getMissionsByUserId,
   reviewMissionSubmission,
@@ -114,6 +115,19 @@ export const missionsRouter = router({
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: e instanceof Error ? e.message : "Falha ao salvar missão",
+          });
+        }
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(async ({ input }) => {
+        try {
+          return await deleteMission(input.id);
+        } catch (e) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: e instanceof Error ? e.message : "Falha ao excluir missão",
           });
         }
       }),
