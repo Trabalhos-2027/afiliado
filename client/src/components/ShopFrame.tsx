@@ -1,5 +1,4 @@
 import { UserAvatar } from "@/components/UserAvatar";
-import { AppLogo } from "@/components/AppLogo";
 import type { ReactNode } from "react";
 
 export type StoreHost = {
@@ -25,14 +24,9 @@ export function ShopFrame({
   const title = storeTitle(host);
   return (
     <div className="min-h-screen bg-[#f6f6f6] text-neutral-900">
-      <div className="bg-neutral-950 text-center text-[11px] tracking-wide text-white">
-        <p className="mx-auto max-w-6xl px-4 py-2">Compra pelo site · pagamento na InfinitePay</p>
+      <div className="flex justify-center px-4 pt-3">
+        <p className="rounded-full bg-neutral-950 px-4 py-1.5 text-[11px] tracking-wide text-white">Compra pelo site</p>
       </div>
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center px-4 py-3">
-          <AppLogo background="light" height={36} href={null} />
-        </div>
-      </header>
       {host ? <StoreBanner host={host} title={title} /> : null}
       <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
       <footer className="border-t border-neutral-200 bg-white">

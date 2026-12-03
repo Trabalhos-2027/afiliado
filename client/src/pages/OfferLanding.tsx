@@ -1,40 +1,10 @@
-import { ProductSaleMeta } from "@/components/ProductSaleMeta";
-import { ShopFrame, type StoreHost } from "@/components/ShopFrame";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ProductLanding } from "@/components/ProductLanding";
+import type { StoreHost } from "@/components/ShopFrame";
 import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useRoute } from "wouter";
+import { useRoute } from "wouter";
 import { toast } from "sonner";
-
-function formatBrl(cents: number) {
-  return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function ProductShipping({
-  product,
-}: {
-  product: {
-    netWeightGrams: number | null;
-    volumeMl: number | null;
-    shippingWeightGrams: number | null;
-    lengthCm: number | null;
-    widthCm: number | null;
-    heightCm: number | null;
-  };
-}) {
-  const parts = [
-    product.netWeightGrams ? `Peso líquido ${product.netWeightGrams} g` : "",
-    product.volumeMl ? `${product.volumeMl} ml` : "",
-    product.shippingWeightGrams ? `Peso para envio ${product.shippingWeightGrams} g` : "",
-    product.lengthCm && product.widthCm && product.heightCm
-      ? `Embalagem ${product.lengthCm} × ${product.widthCm} × ${product.heightCm} cm`
-      : "",
-  ].filter(Boolean);
-  if (!parts.length) return null;
-  return <p className="text-sm text-muted-foreground">{parts.join(" · ")}</p>;
-}
 
 export default function OfferLanding() {
   const [, params] = useRoute("/oferta/:brandSlug/:productSlug");
@@ -110,53 +80,22 @@ export default function OfferLanding() {
     );
   }
 
-  const image = product.imageUrls[0];
-
   return (
-    <ShopFrame host={host}>
-    <main className="grid gap-8 md:grid-cols-2">
-      <Link href={backHref} className="text-sm text-neutral-500 underline md:col-span-2">
-        Voltar para a loja
-      </Link>
-      <div className="overflow-hidden rounded-md border border-neutral-200 bg-white">
-        {image ? <img src={image} alt="" className="aspect-square w-full object-contain p-4" /> : null}
-      </div>
-      <div className="flex flex-col justify-center gap-4 rounded-md border border-neutral-200 bg-white p-5">
-        <p className="text-sm text-muted-foreground">{product.brandName}</p>
-        <h1 className="text-3xl font-semibold">{product.name}</h1>
-        {product.description ? <p className="text-muted-foreground whitespace-pre-line">{product.description}</p> : null}
-        <ProductShipping product={product} />
-        <ProductSaleMeta soldCount={product.soldCount} />
-        {product.priceCents ? (
-          <p className="text-2xl font-semibold">
-            {formatBrl(product.priceCents)}
-            {product.compareAtCents ? (
-              <span className="ml-2 text-base font-normal text-muted-foreground line-through">
-                {formatBrl(product.compareAtCents)}
-              </span>
-            ) : null}
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">Este produto ainda não está à venda.</p>
-        )}
-        <Input value={coupon} placeholder="Cupom" onChange={event => setCoupon(event.target.value.toUpperCase())} />
-        <Button
-          className="h-12 rounded-full text-base"
-          disabled={!product.priceCents || checkout.isPending}
-          onClick={() =>
-            checkout.mutate({
-              brandSlug,
-              productSlug,
-              affiliateUsername,
-              couponCode: coupon.trim() || undefined,
-            })
-          }
-        >
-          {checkout.isPending ? "Abrindo pagamento..." : "Comprar"}
-        </Button>
-        <p className="text-xs text-muted-foreground">O pagamento abre na InfinitePay. Depois você volta para esta página.</p>
-      </div>
-    </main>
-    </ShopFrame>
+    <ProductLanding
+      product={product}
+      host={host}
+      backHref={backHref}
+      coupon={coupon}
+      onCoupon={setCoupon}
+      pending={checkout.isPending}
+      onBuy={() =>
+        checkout.mutate({
+          brandSlug,
+          productSlug,
+          affiliateUsername,
+          couponCode: coupon.trim() || undefined,
+        })
+      }
+    />
   );
 }
