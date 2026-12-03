@@ -49,8 +49,8 @@ export default function Storefront() {
           const image = product.imageUrls[0];
           return (
             <article key={product.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="aspect-square bg-muted">
-                {image ? <img src={image} alt="" className="h-full w-full object-cover" /> : null}
+              <div className="aspect-square bg-white">
+                {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
               </div>
               <div className="space-y-3 p-4">
                 <h2 className="font-medium">{product.name}</h2>

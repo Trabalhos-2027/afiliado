@@ -104,8 +104,8 @@ export default function OfferLanding() {
 
   return (
     <main className="mx-auto grid min-h-screen max-w-5xl gap-8 p-4 md:grid-cols-2 md:p-10">
-      <div className="overflow-hidden rounded-3xl bg-muted">
-        {image ? <img src={image} alt="" className="aspect-square w-full object-cover" /> : null}
+      <div className="overflow-hidden rounded-3xl bg-white">
+        {image ? <img src={image} alt="" className="aspect-square w-full object-contain" /> : null}
       </div>
       <div className="flex flex-col justify-center gap-4">
         <p className="text-sm text-muted-foreground">{product.brandName}</p>
