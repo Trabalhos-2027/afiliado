@@ -1,8 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
+  affiliateOrders,
   brandProductOffers,
   brandProducts,
   brands,
+  campaignProducts,
   creatorPreferences,
   userBrandInterests,
   userInterests,
@@ -14,7 +16,7 @@ import type { BrandStatus, InterestKey } from "../shared/brands";
 import { getDb } from "./db";
 
 /** Erros de domínio mapeados para TRPCError nos routers. */
-export type BrandsDbErrorCode = "SLUG_TAKEN" | "NOT_FOUND" | "MIGRATION_PENDING" | "NO_DATABASE";
+export type BrandsDbErrorCode = "SLUG_TAKEN" | "NOT_FOUND" | "IN_USE" | "MIGRATION_PENDING" | "NO_DATABASE";
 
 export class BrandsDbError extends Error {
   constructor(
@@ -408,6 +410,42 @@ export async function updateProduct(id: number, input: ProductInput): Promise<Br
     if (!row) throw new BrandsDbError("NOT_FOUND", "Produto não encontrado.");
     return row;
   } catch (error) {
+    return translate(error);
+  }
+}
+
+export async function deleteProduct(id: number): Promise<void> {
+  const db = await requireDb();
+  const current = await getProductRow(id);
+  if (!current) throw new BrandsDbError("NOT_FOUND", "Produto não encontrado.");
+
+  try {
+    const [orders] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(affiliateOrders)
+      .where(eq(affiliateOrders.brandProductId, id));
+    if ((orders?.total ?? 0) > 0) {
+      throw new BrandsDbError("IN_USE", "Este produto tem pedidos e não pode ser excluído.");
+    }
+  } catch (error) {
+    if (error instanceof BrandsDbError) throw error;
+    if (pgCode(error) !== "42P01") return translate(error);
+  }
+
+  try {
+    await db.delete(campaignProducts).where(eq(campaignProducts.brandProductId, id));
+  } catch (error) {
+    if (pgCode(error) !== "42P01") return translate(error);
+  }
+
+  try {
+    const deleted = await db.delete(brandProducts).where(eq(brandProducts.id, id)).returning({ id: brandProducts.id });
+    if (!deleted.length) throw new BrandsDbError("NOT_FOUND", "Produto não encontrado.");
+  } catch (error) {
+    if (error instanceof BrandsDbError) throw error;
+    if (pgCode(error) === "23503") {
+      throw new BrandsDbError("IN_USE", "Este produto está ligado a outro registro e não pode ser excluído.");
+    }
     return translate(error);
   }
 }

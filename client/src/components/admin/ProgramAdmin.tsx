@@ -199,9 +199,16 @@ export function ProgramAdmin() {
       <Card className="p-5 space-y-3">
         <h2 className="font-semibold">Preço, comissão e co-produção</h2>
         <p className="text-sm text-muted-foreground">
-          O preço é o que o cliente paga. A comissão fica com a afiliada do link ou do cupom. A co-produção é o derramamento: cada usuário listado ganha o valor em toda venda paga deste produto.
+          O preço é o que o cliente paga. A comissão é a porcentagem desse preço e fica com a afiliada do link ou do cupom. A co-produção é o derramamento: cada usuário listado ganha o valor em reais em toda venda paga deste produto.
         </p>
         {sales.data && !sales.data.ready && <p className="text-sm text-muted-foreground">{sales.data.message}</p>}
+        <div className="hidden gap-2 text-xs font-medium text-neutral-500 sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7.5rem_5.5rem]">
+          <span>Produto</span>
+          <span>Preço</span>
+          <span>De</span>
+          <span>Comissão %</span>
+          <span>Promo</span>
+        </div>
         <ul className="divide-y divide-border">
           {(sales.data?.products ?? []).map(product => (
             <SaleRow
@@ -327,6 +334,24 @@ function inputToCents(value: string) {
   return Math.round(parsed * 100);
 }
 
+function centsToPercent(commissionCents: number | null | undefined, priceCents: number | null | undefined) {
+  if (!commissionCents || !priceCents) return "";
+  const percent = Math.round((commissionCents / priceCents) * 10000) / 100;
+  return String(percent).replace(".", ",");
+}
+
+function inputToPercent(value: string) {
+  const parsed = Number(value.replace("%", "").replace(",", ".").trim());
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.min(100, parsed);
+}
+
+const emptyPartners = () => [
+  { user: "", amount: "" },
+  { user: "", amount: "" },
+  { user: "", amount: "" },
+];
+
 function SaleRow({
   name,
   brandName,
@@ -359,75 +384,112 @@ function SaleRow({
 }) {
   const [price, setPrice] = useState(centsToInput(priceCents));
   const [compare, setCompare] = useState(centsToInput(compareAtCents));
-  const [commission, setCommission] = useState(centsToInput(commissionCents));
+  const [commission, setCommission] = useState(centsToPercent(commissionCents, priceCents));
   const [isPromo, setIsPromo] = useState(promo);
-  const [partnerUser, setPartnerUser] = useState("");
-  const [partnerAmount, setPartnerAmount] = useState("");
+  const [partnerDrafts, setPartnerDrafts] = useState(emptyPartners);
 
   function save(nextPromo = isPromo) {
     const nextPrice = inputToCents(price);
     if (!nextPrice) return;
     const nextCompare = compare.trim() ? inputToCents(compare) : null;
-    const nextCommission = inputToCents(commission) ?? 0;
+    const percent = inputToPercent(commission);
     onSave({
       priceCents: nextPrice,
       compareAtCents: nextCompare,
-      commissionCents: nextCommission,
+      commissionCents: Math.round((nextPrice * percent) / 100),
       promo: nextPromo,
     });
   }
 
+  function updateDraft(index: number, patch: Partial<{ user: string; amount: string }>) {
+    setPartnerDrafts(current => current.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  }
+
   return (
-    <li className="grid gap-2 py-3 sm:grid-cols-[1fr_repeat(3,7rem)_auto]">
+    <li className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7.5rem_5.5rem] sm:items-center">
       <div>
         <p className="text-sm font-medium">{name}</p>
         <p className="text-xs text-muted-foreground">{brandName}</p>
       </div>
-      <Input value={price} placeholder="Preço" onChange={event => setPrice(event.target.value)} onBlur={() => save()} />
-      <Input value={compare} placeholder="De" onChange={event => setCompare(event.target.value)} onBlur={() => save()} />
-      <Input value={commission} placeholder="Comissão" onChange={event => setCommission(event.target.value)} onBlur={() => save()} />
+      <label>
+        <span className="mb-1 block text-xs text-neutral-500 sm:hidden">Preço</span>
+        <Input value={price} inputMode="decimal" aria-label="Preço" onChange={event => setPrice(event.target.value)} onBlur={() => save()} />
+      </label>
+      <label>
+        <span className="mb-1 block text-xs text-neutral-500 sm:hidden">De</span>
+        <Input value={compare} inputMode="decimal" aria-label="De" onChange={event => setCompare(event.target.value)} onBlur={() => save()} />
+      </label>
+      <label>
+        <span className="mb-1 block text-xs text-neutral-500 sm:hidden">Comissão %</span>
+        <Input value={commission} inputMode="decimal" aria-label="Comissão %" onChange={event => setCommission(event.target.value)} onBlur={() => save()} />
+      </label>
       <label className="flex items-center gap-2 text-xs">
+        <span className="text-neutral-500 sm:hidden">Promo</span>
         <input
           type="checkbox"
           checked={isPromo}
           disabled={pending}
+          aria-label="Promo"
           onChange={event => {
             setIsPromo(event.target.checked);
             save(event.target.checked);
           }}
         />
-        Promo
+        <span className="sm:hidden">Promo</span>
       </label>
-      <div className="sm:col-span-5 space-y-2 rounded-xl bg-muted/50 p-3">
+      <div className="space-y-2 rounded-xl bg-muted/50 p-3 sm:col-span-5">
         <p className="text-xs font-medium">Co-produção deste produto</p>
         {partners.map(person => (
           <div key={person.id} className="flex items-center justify-between gap-2 text-sm">
             <span>
-              @{person.username ?? person.name} · {centsToInput(person.amountCents)} por venda
+              @{person.username ?? person.name} · R$ {centsToInput(person.amountCents)} por venda
             </span>
             <button type="button" onClick={() => onRemovePartner(person.id)} aria-label="Remover co-produção">
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2">
-          <Input className="w-36" value={partnerUser} placeholder="usuário" onChange={event => setPartnerUser(event.target.value)} />
-          <Input className="w-28" value={partnerAmount} placeholder="R$ por venda" onChange={event => setPartnerAmount(event.target.value)} />
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!partnerUser.trim() || !inputToCents(partnerAmount)}
-            onClick={() => {
-              const amount = inputToCents(partnerAmount);
-              if (!amount) return;
-              onAddPartner(partnerUser.trim(), amount);
-              setPartnerUser("");
-              setPartnerAmount("");
-            }}
-          >
-            Adicionar
-          </Button>
+        <div className="hidden gap-2 text-xs text-neutral-500 sm:grid sm:grid-cols-[10rem_8rem_auto]">
+          <span>Usuário</span>
+          <span>R$ por venda</span>
+          <span />
         </div>
+        {partnerDrafts.map((draft, index) => (
+          <div key={index} className="flex flex-wrap gap-2">
+            <label>
+              <span className="mb-1 block text-xs text-neutral-500 sm:hidden">Usuário</span>
+              <Input
+                className="w-40"
+                value={draft.user}
+                aria-label={`Usuário do co-produtor ${index + 1}`}
+                onChange={event => updateDraft(index, { user: event.target.value })}
+              />
+            </label>
+            <label>
+              <span className="mb-1 block text-xs text-neutral-500 sm:hidden">R$ por venda</span>
+              <Input
+                className="w-32"
+                value={draft.amount}
+                inputMode="decimal"
+                aria-label={`Valor do co-produtor ${index + 1}`}
+                onChange={event => updateDraft(index, { amount: event.target.value })}
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!draft.user.trim() || !inputToCents(draft.amount)}
+              onClick={() => {
+                const amount = inputToCents(draft.amount);
+                if (!amount) return;
+                onAddPartner(draft.user.trim(), amount);
+                updateDraft(index, { user: "", amount: "" });
+              }}
+            >
+              Adicionar
+            </Button>
+          </div>
+        ))}
       </div>
     </li>
   );

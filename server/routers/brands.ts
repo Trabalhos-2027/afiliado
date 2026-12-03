@@ -19,6 +19,7 @@ import {
   adminListBrands,
   createBrand,
   createProduct,
+  deleteProduct,
   deleteOffer,
   getBrandRow,
   getProductRow,
@@ -44,9 +45,11 @@ export function toTrpcError(error: unknown): never {
     const code =
       error.code === "SLUG_TAKEN"
         ? "CONFLICT"
-        : error.code === "NOT_FOUND"
+        :       error.code === "NOT_FOUND"
           ? "NOT_FOUND"
-          : "PRECONDITION_FAILED";
+          : error.code === "IN_USE"
+            ? "CONFLICT"
+            : "PRECONDITION_FAILED";
     throw new TRPCError({ code, message: error.message });
   }
   throw error;
@@ -277,6 +280,17 @@ export const brandsRouter = router({
         return toTrpcError(error);
       }
     }),
+
+    deleteProduct: adminProcedure
+      .input(z.object({ id: z.number().int().positive() }))
+      .mutation(async ({ input }) => {
+        try {
+          await deleteProduct(input.id);
+          return { success: true };
+        } catch (error) {
+          return toTrpcError(error);
+        }
+      }),
 
     setProductStatus: adminProcedure
       .input(z.object({ id: z.number().int().positive(), status: z.enum(BRAND_STATUSES) }))

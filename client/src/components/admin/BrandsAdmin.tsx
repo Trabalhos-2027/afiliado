@@ -351,6 +351,15 @@ function BrandEditor({
     onError: err => toast.error(formatTrpcErrorMessage(err)),
   });
 
+  const deleteProduct = trpc.brands.admin.deleteProduct.useMutation({
+    onSuccess: async () => {
+      toast.success("Produto excluído");
+      if (typeof brandId === "number") await utils.brands.admin.get.invalidate({ id: brandId });
+      await utils.brands.admin.list.invalidate();
+    },
+    onError: err => toast.error(formatTrpcErrorMessage(err)),
+  });
+
   const publishIssues = useMemo(() => getBrandPublishIssues(form), [form]);
   const status = (data?.brand.status ?? "draft") as BrandStatus;
 
@@ -575,9 +584,33 @@ function BrandEditor({
                       {` · ${p.offers.length} ${p.offers.length === 1 ? "oferta" : "ofertas"}`}
                     </p>
                   </div>
-                  <Button type="button" size="sm" variant="outline" onClick={() => setSelectedProductId(p.id)}>
-                    Editar
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={event => {
+                        event.stopPropagation();
+                        setSelectedProductId(p.id);
+                      }}
+                    >
+                      Editar
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={deleteProduct.isPending}
+                      onClick={event => {
+                        event.stopPropagation();
+                        if (!confirm(`Excluir "${p.name}"? Essa ação não pode ser desfeita.`)) return;
+                        deleteProduct.mutate({ id: p.id });
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                      Excluir
+                    </Button>
+                  </div>
                 </Card>
               ))}
             </div>
@@ -637,6 +670,16 @@ function ProductEditor({
       toast.success(isNew ? "Produto criado (rascunho)" : "Produto salvo");
       await utils.brands.admin.get.invalidate({ id: brandId });
       if (isNew) onBack();
+    },
+    onError: err => toast.error(formatTrpcErrorMessage(err)),
+  });
+
+  const removeProduct = trpc.brands.admin.deleteProduct.useMutation({
+    onSuccess: async () => {
+      toast.success("Produto excluído");
+      await utils.brands.admin.get.invalidate({ id: brandId });
+      await utils.brands.admin.list.invalidate();
+      onBack();
     },
     onError: err => toast.error(formatTrpcErrorMessage(err)),
   });
@@ -913,10 +956,26 @@ function ProductEditor({
             ))}
           </div>
 
-          <Button type="submit" className="btn-primary" disabled={saveProduct.isPending}>
-            {saveProduct.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-            {isNew ? "Criar produto" : "Salvar produto"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" className="btn-primary" disabled={saveProduct.isPending}>
+              {saveProduct.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              {isNew ? "Criar produto" : "Salvar produto"}
+            </Button>
+            {!isNew && form.id && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={removeProduct.isPending}
+                onClick={() => {
+                  if (!confirm(`Excluir "${form.name}"? Essa ação não pode ser desfeita.`)) return;
+                  removeProduct.mutate({ id: form.id! });
+                }}
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                Excluir produto
+              </Button>
+            )}
+          </div>
         </form>
       </Card>
 
@@ -1116,7 +1175,7 @@ export function BrandsAdmin() {
         <div>
           <h2 className="text-lg font-semibold">Marcas e produtos</h2>
           <p className="text-sm text-muted-foreground">
-            Crie, edite, publique e arquive. Rascunhos não aparecem publicamente. Arquivar preserva o histórico.
+            Crie, edite, publique e exclua. Rascunhos não aparecem publicamente. Um produto com pedido não pode ser excluído.
           </p>
         </div>
         <Button className="btn-primary shrink-0" onClick={() => setSelectedId("new")}>
