@@ -138,3 +138,88 @@ CREATE TABLE IF NOT EXISTS affiliate_order_shares (
   CONSTRAINT affiliate_order_shares_role_check CHECK (role IN ('affiliate', 'coproducer')),
   CONSTRAINT affiliate_order_shares_unique UNIQUE ("orderId", "userId", role)
 );
+
+-- Peso e medidas do produto, usados na venda e no envio.
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "netWeightGrams" INTEGER;
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "shippingWeightGrams" INTEGER;
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "lengthCm" INTEGER;
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "widthCm" INTEGER;
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "heightCm" INTEGER;
+ALTER TABLE brand_products ADD COLUMN IF NOT EXISTS "volumeMl" INTEGER;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'brand_products_shipping_check') THEN
+    ALTER TABLE brand_products ADD CONSTRAINT brand_products_shipping_check CHECK (
+      ("netWeightGrams" IS NULL OR "netWeightGrams" BETWEEN 1 AND 30000)
+      AND ("shippingWeightGrams" IS NULL OR "shippingWeightGrams" BETWEEN 1 AND 30000)
+      AND ("lengthCm" IS NULL OR "lengthCm" BETWEEN 1 AND 200)
+      AND ("widthCm" IS NULL OR "widthCm" BETWEEN 1 AND 200)
+      AND ("heightCm" IS NULL OR "heightCm" BETWEEN 1 AND 200)
+      AND ("volumeMl" IS NULL OR "volumeMl" BETWEEN 1 AND 100000)
+    );
+  END IF;
+END $$;
+
+-- Máscara Hidratante Color Perfect 500g.
+-- Dados lidos do anúncio em 03/12/2026. Peso da caixa e medidas não constam no anúncio.
+INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
+VALUES (
+  'masc-professional-hair',
+  'Masc Professional Hair',
+  'Marca da máscara capilar Color Perfect.',
+  'published',
+  10,
+  NOW()
+)
+ON CONFLICT (slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  status = 'published',
+  "publishedAt" = COALESCE(brands."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'mascara-hidratante-color-perfect-500g',
+  'Máscara Hidratante Color Perfect 500g',
+  'Máscara capilar',
+  $desc$Máscara hidratante para cabelos coloridos, tingidos e secos. Pote com 500 g (500 ml).
+
+A fórmula descrita no rótulo leva óleo de ojon, D-pantenol, vitamina E e manteiga de karité. O texto do produto diz que protege a cor, suaviza os fios e facilita a escovação. Também cita filtro UV.
+
+Dermatologicamente testada. Com fragrância. Não é kit. Venda por unidade.$desc$,
+  $uso$Lave os cabelos. Com os fios ainda úmidos, aplique a máscara em toda a extensão, espalhe de modo uniforme e enluve. Deixe agir de 20 a 30 minutos. Enxágue, retire o excesso de água e finalize como de costume.$uso$,
+  $aprovado$Máscara hidratante Color Perfect, 500 g. Para cabelos coloridos, tingidos e secos. Dermatologicamente testada. Com fragrância.$aprovado$,
+  '["/products/mascara-hidratante-color-perfect-500g.webp"]'::jsonb,
+  500,
+  500,
+  'published',
+  1,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 4990, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair'
+  AND p.slug = 'mascara-hidratante-color-perfect-500g'
+ON CONFLICT ("brandProductId") DO NOTHING;

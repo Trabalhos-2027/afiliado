@@ -52,6 +52,12 @@ type ProductForm = {
   slug: string;
   description: string;
   category: string;
+  netWeightGrams: string;
+  shippingWeightGrams: string;
+  lengthCm: string;
+  widthCm: string;
+  heightCm: string;
+  volumeMl: string;
   usageGuidelines: string;
   approvedInfo: string;
   imageUrls: string[];
@@ -76,6 +82,12 @@ type AdminProduct = {
   name: string;
   description: string | null;
   category: string | null;
+  netWeightGrams: number | null;
+  shippingWeightGrams: number | null;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  volumeMl: number | null;
   imageUrls: string[];
   usageGuidelines: string | null;
   approvedInfo: string | null;
@@ -110,6 +122,12 @@ const emptyProduct = (): ProductForm => ({
   slug: "",
   description: "",
   category: "",
+  netWeightGrams: "",
+  shippingWeightGrams: "",
+  lengthCm: "",
+  widthCm: "",
+  heightCm: "",
+  volumeMl: "",
   usageGuidelines: "",
   approvedInfo: "",
   imageUrls: [],
@@ -123,6 +141,13 @@ const emptyOffer = (): OfferForm => ({
   notes: "",
   isActive: true,
 });
+
+function measureOrNull(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
 
 function StatusBadge({ status, kind }: { status: BrandStatus; kind: "brand" | "product" }) {
   const labels = kind === "brand" ? BRAND_STATUS_LABELS : PRODUCT_STATUS_LABELS;
@@ -586,6 +611,12 @@ function ProductEditor({
           slug: initial.slug,
           description: initial.description ?? "",
           category: initial.category ?? "",
+          netWeightGrams: initial.netWeightGrams ? String(initial.netWeightGrams) : "",
+          shippingWeightGrams: initial.shippingWeightGrams ? String(initial.shippingWeightGrams) : "",
+          lengthCm: initial.lengthCm ? String(initial.lengthCm) : "",
+          widthCm: initial.widthCm ? String(initial.widthCm) : "",
+          heightCm: initial.heightCm ? String(initial.heightCm) : "",
+          volumeMl: initial.volumeMl ? String(initial.volumeMl) : "",
           usageGuidelines: initial.usageGuidelines ?? "",
           approvedInfo: initial.approvedInfo ?? "",
           imageUrls: initial.imageUrls ?? [],
@@ -654,6 +685,12 @@ function ProductEditor({
       slug: form.slug,
       description: form.description || null,
       category: form.category || null,
+      netWeightGrams: measureOrNull(form.netWeightGrams),
+      shippingWeightGrams: measureOrNull(form.shippingWeightGrams),
+      lengthCm: measureOrNull(form.lengthCm),
+      widthCm: measureOrNull(form.widthCm),
+      heightCm: measureOrNull(form.heightCm),
+      volumeMl: measureOrNull(form.volumeMl),
       usageGuidelines: form.usageGuidelines || null,
       approvedInfo: form.approvedInfo || null,
       imageUrls: form.imageUrls,
@@ -738,6 +775,39 @@ function ProductEditor({
                 value={form.sortOrder}
                 onChange={e => updateField("sortOrder", e.target.value)}
               />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Peso e envio</Label>
+            <p className="text-xs text-muted-foreground">
+              O peso líquido é o do produto. Para o frete, use o peso da embalagem fechada e as medidas em centímetros.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Peso líquido (g)</Label>
+                <Input inputMode="numeric" value={form.netWeightGrams} onChange={e => updateField("netWeightGrams", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Volume (ml)</Label>
+                <Input inputMode="numeric" value={form.volumeMl} onChange={e => updateField("volumeMl", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Peso para envio (g)</Label>
+                <Input inputMode="numeric" value={form.shippingWeightGrams} onChange={e => updateField("shippingWeightGrams", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Comprimento (cm)</Label>
+                <Input inputMode="numeric" value={form.lengthCm} onChange={e => updateField("lengthCm", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Largura (cm)</Label>
+                <Input inputMode="numeric" value={form.widthCm} onChange={e => updateField("widthCm", e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Altura (cm)</Label>
+                <Input inputMode="numeric" value={form.heightCm} onChange={e => updateField("heightCm", e.target.value)} />
+              </div>
             </div>
           </div>
 

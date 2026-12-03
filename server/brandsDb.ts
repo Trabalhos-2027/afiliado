@@ -87,6 +87,12 @@ export type PublicProduct = Pick<
   | "name"
   | "description"
   | "category"
+  | "netWeightGrams"
+  | "shippingWeightGrams"
+  | "lengthCm"
+  | "widthCm"
+  | "heightCm"
+  | "volumeMl"
   | "imageUrls"
   | "usageGuidelines"
   | "approvedInfo"
@@ -111,6 +117,12 @@ const publicProductColumns = {
   name: brandProducts.name,
   description: brandProducts.description,
   category: brandProducts.category,
+  netWeightGrams: brandProducts.netWeightGrams,
+  shippingWeightGrams: brandProducts.shippingWeightGrams,
+  lengthCm: brandProducts.lengthCm,
+  widthCm: brandProducts.widthCm,
+  heightCm: brandProducts.heightCm,
+  volumeMl: brandProducts.volumeMl,
   imageUrls: brandProducts.imageUrls,
   usageGuidelines: brandProducts.usageGuidelines,
   approvedInfo: brandProducts.approvedInfo,
@@ -359,6 +371,12 @@ export type ProductInput = {
   name: string;
   description: string | null;
   category: string | null;
+  netWeightGrams: number | null;
+  shippingWeightGrams: number | null;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  volumeMl: number | null;
   imageUrls: string[];
   usageGuidelines: string | null;
   approvedInfo: string | null;

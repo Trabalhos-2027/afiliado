@@ -10,6 +10,30 @@ function formatBrl(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function ProductShipping({
+  product,
+}: {
+  product: {
+    netWeightGrams: number | null;
+    volumeMl: number | null;
+    shippingWeightGrams: number | null;
+    lengthCm: number | null;
+    widthCm: number | null;
+    heightCm: number | null;
+  };
+}) {
+  const parts = [
+    product.netWeightGrams ? `Peso líquido ${product.netWeightGrams} g` : "",
+    product.volumeMl ? `${product.volumeMl} ml` : "",
+    product.shippingWeightGrams ? `Peso para envio ${product.shippingWeightGrams} g` : "",
+    product.lengthCm && product.widthCm && product.heightCm
+      ? `Embalagem ${product.lengthCm} × ${product.widthCm} × ${product.heightCm} cm`
+      : "",
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return <p className="text-sm text-muted-foreground">{parts.join(" · ")}</p>;
+}
+
 export default function OfferLanding() {
   const [, params] = useRoute("/oferta/:brandSlug/:productSlug");
   const brandSlug = params?.brandSlug ?? "";
@@ -87,6 +111,7 @@ export default function OfferLanding() {
         <p className="text-sm text-muted-foreground">{product.brandName}</p>
         <h1 className="text-3xl font-semibold">{product.name}</h1>
         {product.description ? <p className="text-muted-foreground whitespace-pre-line">{product.description}</p> : null}
+        <ProductShipping product={product} />
         {product.priceCents ? (
           <p className="text-2xl font-semibold">
             {formatBrl(product.priceCents)}

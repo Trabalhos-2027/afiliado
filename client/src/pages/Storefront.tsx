@@ -54,6 +54,9 @@ export default function Storefront() {
               </div>
               <div className="space-y-3 p-4">
                 <h2 className="font-medium">{product.name}</h2>
+                {product.netWeightGrams ? (
+                  <p className="text-sm text-muted-foreground">Peso líquido {product.netWeightGrams} g</p>
+                ) : null}
                 <p className="font-semibold">{formatBrl(product.priceCents ?? 0)}</p>
                 <Link
                   href={`/oferta/${product.brandSlug}/${product.slug}${suffix}`}

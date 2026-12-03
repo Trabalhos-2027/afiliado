@@ -86,6 +86,15 @@ const optionalText = (max: number) =>
     .nullish()
     .transform(v => (v ? v : null));
 
+const optionalMeasure = (max: number) =>
+  z
+    .number()
+    .int()
+    .positive()
+    .max(max)
+    .nullish()
+    .transform(v => v ?? null);
+
 const accentColorSchema = z
   .union([z.string().trim().regex(ACCENT_COLOR_REGEX, "Use uma cor no formato #RRGGBB"), z.literal(""), z.null()])
   .optional()
@@ -110,6 +119,12 @@ const productInput = z.object({
   name: z.string().trim().min(2, "Informe o nome do produto").max(160),
   description: optionalText(5000),
   category: optionalText(80),
+  netWeightGrams: optionalMeasure(30000),
+  shippingWeightGrams: optionalMeasure(30000),
+  lengthCm: optionalMeasure(200),
+  widthCm: optionalMeasure(200),
+  heightCm: optionalMeasure(200),
+  volumeMl: optionalMeasure(100000),
   imageUrls: z.array(mediaUrl(512)).max(8).default([]),
   usageGuidelines: optionalText(5000),
   approvedInfo: optionalText(5000),

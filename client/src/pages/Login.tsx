@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { APP_NAME } from "@/const";
 import { applyAuthSession } from "@/lib/authSession";
-import { getSupabaseConfigError, supabase } from "@/lib/supabase";
+import { getSupabaseConfigError, getSupabaseHost, supabase } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation } from "wouter";
 import { AppLogo } from "@/components/AppLogo";
@@ -38,7 +38,14 @@ export default function Login() {
       await applyAuthSession(session.accessToken, session.refreshToken);
       setLocation("/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Usuário ou senha incorretos");
+      const raw = err instanceof Error ? err.message : "";
+      if (/failed to fetch|networkerror|load failed/i.test(raw)) {
+        setError(
+          `O navegador não alcança o Supabase (${getSupabaseHost()}). Na Vercel, VITE_SUPABASE_URL tem de ser o mesmo projeto de SUPABASE_URL. Faça Redeploy depois de trocar, porque esse endereço entra no site no build.`
+        );
+        return;
+      }
+      setError(raw || "Usuário ou senha incorretos");
     }
   }
 
