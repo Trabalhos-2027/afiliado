@@ -179,50 +179,43 @@ ON CONFLICT (slug) DO UPDATE SET
   "publishedAt" = COALESCE(brands."publishedAt", EXCLUDED."publishedAt"),
   "updatedAt" = NOW();
 
-INSERT INTO brand_products (
-  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
-  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
-)
-SELECT
-  b.id,
-  'mascara-hidratante-color-perfect-500g',
-  'Máscara Hidratante Color Perfect 500g',
-  'Máscara capilar',
-  $desc$Máscara hidratante para cabelos coloridos, tingidos e secos. Pote com 500 g (500 ml).
+-- Fora do catálogo: Máscara Color Perfect 500g, Shampoo Queen 250ml e Máscara Queen 250g.
+DO $$
+BEGIN
+  IF to_regclass('public.campaign_products') IS NOT NULL THEN
+    DELETE FROM campaign_products cp
+    USING brand_products p, brands b
+    WHERE cp."brandProductId" = p.id
+      AND p."brandId" = b.id
+      AND b.slug = 'masc-professional-hair'
+      AND p.slug IN (
+        'mascara-hidratante-color-perfect-500g',
+        'shampoo-queen-250ml',
+        'mascara-queen-250g'
+      );
+  END IF;
+END $$;
 
-A fórmula descrita no rótulo leva óleo de ojon, D-pantenol, vitamina E e manteiga de karité. O texto do produto diz que protege a cor, suaviza os fios e facilita a escovação. Também cita filtro UV.
+DELETE FROM affiliate_orders o
+USING brand_products p, brands b
+WHERE o."brandProductId" = p.id
+  AND p."brandId" = b.id
+  AND b.slug = 'masc-professional-hair'
+  AND p.slug IN (
+    'mascara-hidratante-color-perfect-500g',
+    'shampoo-queen-250ml',
+    'mascara-queen-250g'
+  );
 
-Dermatologicamente testada. Com fragrância. Não é kit. Venda por unidade.$desc$,
-  $uso$Lave os cabelos. Com os fios ainda úmidos, aplique a máscara em toda a extensão, espalhe de modo uniforme e enluve. Deixe agir de 20 a 30 minutos. Enxágue, retire o excesso de água e finalize como de costume.$uso$,
-  $aprovado$Máscara hidratante Color Perfect, 500 g. Para cabelos coloridos, tingidos e secos. Dermatologicamente testada. Com fragrância.$aprovado$,
-  '["/products/mascara-hidratante-color-perfect-500g.webp"]'::jsonb,
-  500,
-  500,
-  'published',
-  1,
-  NOW()
-FROM brands b
-WHERE b.slug = 'masc-professional-hair'
-ON CONFLICT ("brandId", slug) DO UPDATE SET
-  name = EXCLUDED.name,
-  category = EXCLUDED.category,
-  description = EXCLUDED.description,
-  "usageGuidelines" = EXCLUDED."usageGuidelines",
-  "approvedInfo" = EXCLUDED."approvedInfo",
-  "imageUrls" = EXCLUDED."imageUrls",
-  "netWeightGrams" = EXCLUDED."netWeightGrams",
-  "volumeMl" = EXCLUDED."volumeMl",
-  status = 'published',
-  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
-  "updatedAt" = NOW();
-
-INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
-SELECT p.id, 4990, 0, FALSE
-FROM brand_products p
-JOIN brands b ON b.id = p."brandId"
-WHERE b.slug = 'masc-professional-hair'
-  AND p.slug = 'mascara-hidratante-color-perfect-500g'
-ON CONFLICT ("brandProductId") DO NOTHING;
+DELETE FROM brand_products p
+USING brands b
+WHERE p."brandId" = b.id
+  AND b.slug = 'masc-professional-hair'
+  AND p.slug IN (
+    'mascara-hidratante-color-perfect-500g',
+    'shampoo-queen-250ml',
+    'mascara-queen-250g'
+  );
 
 -- Máscara MSM Intercelular 250g.
 -- Dados lidos do anúncio em 03/12/2026. Peso da caixa e medidas não constam no anúncio.
@@ -406,103 +399,6 @@ SELECT p.id, 2990, 0, FALSE
 FROM brand_products p
 JOIN brands b ON b.id = p."brandId"
 WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-msm-intracelular-250ml'
-ON CONFLICT ("brandProductId") DO NOTHING;
-
--- Shampoo Queen 250ml. O modo de usar também cita máscara e reparador, que não vêm neste frasco.
--- Peso da caixa e medidas não constam no anúncio.
-INSERT INTO brand_products (
-  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
-  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
-)
-SELECT
-  b.id,
-  'shampoo-queen-250ml',
-  'Shampoo Queen 250ml',
-  'Shampoo',
-  $queen$Shampoo de tratamento da linha Queen, antiqueda e anticaspa. Frasco dosador de 250 ml (250 g). Uma unidade.
-
-O texto diz que a linha é feita para fios danificados por química e calor, com quinoa e sangue de dragão. Descreve regeneração, hidratação, nutrição leve e cuidado do couro cabeludo, com ação antibacteriana contra a caspa e estímulo da circulação. O rótulo mostra shampoo reconstrutor, fortificante e antiqueda, e lista sangue de dragão, óleo de quinoa, D-pantenol, colágeno e aloe.
-
-O modo de usar do anúncio também descreve a máscara Queen e o reparador de pontas, que não fazem parte deste frasco.
-
-Dermatologicamente testado. Hipoalergênico. Com fragrância. Não é kit.$queen$,
-  $usoqueen$Aplique nos cabelos úmidos e massageie até formar uma espuma cremosa. Enxágue e repita se achar necessário.$usoqueen$,
-  $okqueen$Shampoo Queen, 250 ml. Antiqueda e anticaspa. Dermatologicamente testado. Hipoalergênico.$okqueen$,
-  '["/products/shampoo-queen-250ml.webp"]'::jsonb,
-  250,
-  250,
-  'published',
-  6,
-  NOW()
-FROM brands b
-WHERE b.slug = 'masc-professional-hair'
-ON CONFLICT ("brandId", slug) DO UPDATE SET
-  name = EXCLUDED.name,
-  category = EXCLUDED.category,
-  description = EXCLUDED.description,
-  "usageGuidelines" = EXCLUDED."usageGuidelines",
-  "approvedInfo" = EXCLUDED."approvedInfo",
-  "imageUrls" = EXCLUDED."imageUrls",
-  "netWeightGrams" = EXCLUDED."netWeightGrams",
-  "volumeMl" = EXCLUDED."volumeMl",
-  status = 'published',
-  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
-  "updatedAt" = NOW();
-
-INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
-SELECT p.id, 3990, 0, FALSE
-FROM brand_products p
-JOIN brands b ON b.id = p."brandId"
-WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-queen-250ml'
-ON CONFLICT ("brandProductId") DO NOTHING;
-
--- Máscara Queen 250g. A ficha do anúncio diz 0,25 g; o rótulo da foto diz 250 g.
--- O modo de usar também cita shampoo e reparador, que não vêm neste pote.
--- Peso da caixa e medidas não constam no anúncio.
-INSERT INTO brand_products (
-  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
-  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
-)
-SELECT
-  b.id,
-  'mascara-queen-250g',
-  'Máscara Queen 250g',
-  'Máscara capilar',
-  $mq$Máscara da linha Queen, anticaspa e antiqueda. Pote de 250 ml. O rótulo marca 250 g. A ficha do anúncio escreve 0,25 g. Uma unidade, formato creme.
-
-O texto diz que a linha é feita para fios danificados por química e calor, com quinoa e sangue de dragão. Descreve regeneração, hidratação, nutrição leve e cuidado do couro cabeludo, com ação antibacteriana contra a caspa e estímulo da circulação.
-
-O modo de usar do anúncio também descreve o shampoo Queen e o reparador de pontas, que não fazem parte deste pote.
-
-Dermatologicamente testada. A ficha marca o produto como não hipoalergênico e sem fragrância. Não é kit.$mq$,
-  $usomq$Com os cabelos úmidos e lavados, aplique uma pequena quantidade mecha a mecha e massageie. Deixe agir por 20 minutos e enxágue.$usomq$,
-  $okmq$Máscara Queen, 250 g. Anticaspa e antiqueda. Dermatologicamente testada.$okmq$,
-  '["/products/mascara-queen-250g.webp"]'::jsonb,
-  250,
-  250,
-  'published',
-  7,
-  NOW()
-FROM brands b
-WHERE b.slug = 'masc-professional-hair'
-ON CONFLICT ("brandId", slug) DO UPDATE SET
-  name = EXCLUDED.name,
-  category = EXCLUDED.category,
-  description = EXCLUDED.description,
-  "usageGuidelines" = EXCLUDED."usageGuidelines",
-  "approvedInfo" = EXCLUDED."approvedInfo",
-  "imageUrls" = EXCLUDED."imageUrls",
-  "netWeightGrams" = EXCLUDED."netWeightGrams",
-  "volumeMl" = EXCLUDED."volumeMl",
-  status = 'published',
-  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
-  "updatedAt" = NOW();
-
-INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
-SELECT p.id, 5490, 0, FALSE
-FROM brand_products p
-JOIN brands b ON b.id = p."brandId"
-WHERE b.slug = 'masc-professional-hair' AND p.slug = 'mascara-queen-250g'
 ON CONFLICT ("brandProductId") DO NOTHING;
 
 -- Fotos e preços da Lizin e da Xiclé, que já estavam cadastradas.
