@@ -167,7 +167,7 @@ INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
 VALUES (
   'masc-professional-hair',
   'Masc Professional Hair',
-  'Marca da máscara capilar Color Perfect.',
+  'Marca de cuidados capilares. Linhas Color Perfect, MSM e Silver Expert.',
   'published',
   10,
   NOW()
@@ -222,4 +222,188 @@ FROM brand_products p
 JOIN brands b ON b.id = p."brandId"
 WHERE b.slug = 'masc-professional-hair'
   AND p.slug = 'mascara-hidratante-color-perfect-500g'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Máscara MSM Intercelular 250g.
+-- Dados lidos do anúncio em 03/12/2026. Peso da caixa e medidas não constam no anúncio.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'mascara-msm-intercelular-250g',
+  'Máscara MSM Intercelular 250g',
+  'Máscara capilar',
+  $desc$Máscara de hidratação da linha MSM Intercelular, para cabelos ressecados, quebradiços e danificados. Pote com 250 g (250 ml). Formato creme.
+
+O texto do produto diz que faz hidratação profunda, fortalece a fibra, mantém a umidade e o equilíbrio do pH natural do fio. Também diz que os ativos reparam danos e que o cabelo fica hidratado, macio e fortalecido.
+
+Dermatologicamente testada. Hipoalergênica. Com fragrância. Não é kit. Venda por unidade.$desc$,
+  $uso$Depois da lavagem, tire o excesso de água com uma toalha. Aplique a máscara nos cabelos úmidos e distribua de modo uniforme. Enluve mecha por mecha. Deixe agir por 20 minutos e enxágue.$uso$,
+  $aprovado$Máscara MSM Intercelular, 250 g. Para cabelos ressecados, quebradiços e danificados. Dermatologicamente testada. Hipoalergênica. Com fragrância.$aprovado$,
+  '["/products/mascara-msm-intercelular-250g.webp"]'::jsonb,
+  250,
+  250,
+  'published',
+  2,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 3990, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair'
+  AND p.slug = 'mascara-msm-intercelular-250g'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Kit Color Perfect. O título do anúncio fala em máscara de 250 ml,
+-- mas a foto e o conteúdo da embalagem mostram shampoo 250 g e máscara 250 g.
+-- A ficha do anúncio soma 250 g; os rótulos somam 500 g. Peso da caixa e medidas não constam.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'kit-color-perfect',
+  'Kit Color Perfect',
+  'Kit capilar',
+  $kit$Kit Color Perfect para cabelos tingidos. A foto e o conteúdo do anúncio mostram 1 shampoo Color Perfect de 250 g e 1 máscara Color Perfect de 250 g.
+
+O texto diz que a linha protege a cor, suaviza os cabelos coloridos e facilita a escovação. Cita o Sistema Incell Hydro-Resist, vitaminas, antioxidantes, filtro UV, óleo de ojon, vitamina E e manteiga de karité.
+
+O modo de usar do anúncio cita também o shampoo D'LUXE e o Absolut On, que não aparecem na foto do kit.
+
+Dermatologicamente testado. Hipoalergênico. Fragrância suave.$kit$,
+  $usokit$Lave os cabelos. Com os fios úmidos, aplique a máscara Color Perfect em toda a extensão, espalhe e enluve. Deixe agir de 20 a 30 minutos. Enxágue e retire o excesso de água.$usokit$,
+  $okkit$Kit Color Perfect: shampoo 250 g e máscara 250 g. Para cabelos tingidos. Dermatologicamente testado. Hipoalergênico.$okkit$,
+  '["/products/kit-color-perfect.webp"]'::jsonb,
+  500,
+  NULL,
+  'published',
+  3,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 6500, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair' AND p.slug = 'kit-color-perfect'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Shampoo Matizador Silver Expert 300ml. Sem modo de usar no anúncio.
+-- Peso da caixa e medidas não constam.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'shampoo-matizador-silver-expert-300ml',
+  'Shampoo Matizador Silver Expert 300ml',
+  'Shampoo',
+  $mat$Shampoo matizador da linha Silver Expert. Frasco de 300 ml (300 g). Para cabelos brancos, loiros, com luzes e platinados.
+
+O texto diz que limpa sem ressecar e diminui o reflexo amarelado a partir do primeiro uso. Cita pigmento violeta, proteção contra oxidação e alteração de tons, e reposição da elasticidade, da resistência e da hidratação perdida na química.
+
+O rótulo mostra pH 6.0. Fragrância suave. Dermatologicamente testado. Hipoalergênico. Não é kit. Venda por unidade.$mat$,
+  $okmat$Shampoo matizador Silver Expert, 300 ml. Para cabelos brancos, loiros e platinados. Dermatologicamente testado. Hipoalergênico.$okmat$,
+  '["/products/shampoo-matizador-silver-expert-300ml.webp"]'::jsonb,
+  300,
+  300,
+  'published',
+  4,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 4990, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-matizador-silver-expert-300ml'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Shampoo MSM Intracelular 250ml. Sem modo de usar no anúncio.
+-- Peso da caixa e medidas não constam.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'shampoo-msm-intracelular-250ml',
+  'Shampoo MSM Intracelular 250ml',
+  'Shampoo',
+  $msm$Shampoo de tratamento da linha MSM Intracelular. Frasco de 250 ml (250 g). O rótulo indica shampoo de tratamento, 250 g.
+
+O anúncio chama o produto de shampoo reestruturante. O texto descreve a reconstrução como o tratamento que devolve propriedades naturais aos fios, reestrutura a fibra e repara fissuras causadas por processos químicos. Os sinais citados são fios opacos, ásperos, com pontas duplas, que embaraçam, quebradiços, elásticos demais ou com frizz.
+
+Fragrância suave. Dermatologicamente testado. Hipoalergênico. Não é kit. Venda por unidade.$msm$,
+  $okmsm$Shampoo MSM Intracelular, 250 ml. Shampoo de tratamento reestruturante. Dermatologicamente testado. Hipoalergênico.$okmsm$,
+  '["/products/shampoo-msm-intracelular-250ml.webp"]'::jsonb,
+  250,
+  250,
+  'published',
+  5,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 2990, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-msm-intracelular-250ml'
 ON CONFLICT ("brandProductId") DO NOTHING;
