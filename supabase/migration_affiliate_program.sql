@@ -167,7 +167,7 @@ INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
 VALUES (
   'masc-professional-hair',
   'Masc Professional Hair',
-  'Marca de cuidados capilares. Linhas Color Perfect, MSM e Silver Expert.',
+  'Marca de cuidados capilares. Linhas Color Perfect, MSM, Silver Expert e Queen.',
   'published',
   10,
   NOW()
@@ -406,4 +406,52 @@ SELECT p.id, 2990, 0, FALSE
 FROM brand_products p
 JOIN brands b ON b.id = p."brandId"
 WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-msm-intracelular-250ml'
+ON CONFLICT ("brandProductId") DO NOTHING;
+
+-- Shampoo Queen 250ml. O modo de usar também cita máscara e reparador, que não vêm neste frasco.
+-- Peso da caixa e medidas não constam no anúncio.
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "netWeightGrams", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'shampoo-queen-250ml',
+  'Shampoo Queen 250ml',
+  'Shampoo',
+  $queen$Shampoo de tratamento da linha Queen, antiqueda e anticaspa. Frasco dosador de 250 ml (250 g). Uma unidade.
+
+O texto diz que a linha é feita para fios danificados por química e calor, com quinoa e sangue de dragão. Descreve regeneração, hidratação, nutrição leve e cuidado do couro cabeludo, com ação antibacteriana contra a caspa e estímulo da circulação. O rótulo mostra shampoo reconstrutor, fortificante e antiqueda, e lista sangue de dragão, óleo de quinoa, D-pantenol, colágeno e aloe.
+
+O modo de usar do anúncio também descreve a máscara Queen e o reparador de pontas, que não fazem parte deste frasco.
+
+Dermatologicamente testado. Hipoalergênico. Com fragrância. Não é kit.$queen$,
+  $usoqueen$Aplique nos cabelos úmidos e massageie até formar uma espuma cremosa. Enxágue e repita se achar necessário.$usoqueen$,
+  $okqueen$Shampoo Queen, 250 ml. Antiqueda e anticaspa. Dermatologicamente testado. Hipoalergênico.$okqueen$,
+  '["/products/shampoo-queen-250ml.webp"]'::jsonb,
+  250,
+  250,
+  'published',
+  6,
+  NOW()
+FROM brands b
+WHERE b.slug = 'masc-professional-hair'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "netWeightGrams" = EXCLUDED."netWeightGrams",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO affiliate_sale_products ("brandProductId", "priceCents", "commissionCents", promo)
+SELECT p.id, 3990, 0, FALSE
+FROM brand_products p
+JOIN brands b ON b.id = p."brandId"
+WHERE b.slug = 'masc-professional-hair' AND p.slug = 'shampoo-queen-250ml'
 ON CONFLICT ("brandProductId") DO NOTHING;
