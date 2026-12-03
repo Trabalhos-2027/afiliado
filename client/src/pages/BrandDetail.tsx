@@ -61,7 +61,7 @@ export default function BrandDetail() {
           }}
         >
           {brand.coverUrl && (
-            <img src={brand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+            <img src={brand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
           )}
           {brand.logoUrl ? (
             <img

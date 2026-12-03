@@ -170,7 +170,24 @@ export async function listSaleCatalog(publishedOnly: boolean) {
       ? base.where(and(eq(brandProducts.status, "published"), eq(brands.status, "published")))
       : base
     ).orderBy(brands.name, brandProducts.name);
-    return { ready: true as const, products: rows };
+    const soldByProduct = new Map<number, number>();
+    try {
+      const counts = await db
+        .select({
+          brandProductId: affiliateOrders.brandProductId,
+          soldCount: sql<number>`count(*)::int`,
+        })
+        .from(affiliateOrders)
+        .where(eq(affiliateOrders.status, "paid"))
+        .groupBy(affiliateOrders.brandProductId);
+      for (const count of counts) soldByProduct.set(count.brandProductId, count.soldCount);
+    } catch (error) {
+      if (!missingTable(error)) throw error;
+    }
+    return {
+      ready: true as const,
+      products: rows.map(row => ({ ...row, soldCount: soldByProduct.get(row.id) ?? 0 })),
+    };
   } catch (error) {
     if (missingTable(error)) return { ready: false as const, products: [], message: MIGRATION };
     throw error;

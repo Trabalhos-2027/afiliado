@@ -1,3 +1,4 @@
+import { ProductSaleMeta } from "@/components/ProductSaleMeta";
 import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -39,38 +40,32 @@ export default function Storefront() {
   const suffix = search.toString() ? `?${search.toString()}` : "";
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-10">
+    <main className="mx-auto max-w-6xl space-y-6 bg-neutral-100 p-4 md:p-8">
       <div>
-        <h1 className="text-3xl font-semibold">Loja</h1>
-        <p className="text-sm text-muted-foreground">Escolha um produto para ir à página de compra.</p>
+        <h1 className="text-2xl font-semibold text-neutral-900">Loja</h1>
+        <p className="text-sm text-neutral-500">Escolha um produto para ir à página de compra.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {products.map(product => {
           const image = product.imageUrls[0];
           return (
-            <article key={product.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="aspect-square bg-white">
-                {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
-              </div>
-              <div className="space-y-3 p-4">
-                <h2 className="font-medium">{product.name}</h2>
-                {product.netWeightGrams ? (
-                  <p className="text-sm text-muted-foreground">Peso líquido {product.netWeightGrams} g</p>
-                ) : null}
-                <p className="font-semibold">{formatBrl(product.priceCents ?? 0)}</p>
-                <Link
-                  href={`/oferta/${product.brandSlug}/${product.slug}${suffix}`}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground"
-                >
-                  Comprar
-                </Link>
-              </div>
-            </article>
+            <Link key={product.id} href={`/oferta/${product.brandSlug}/${product.slug}${suffix}`}>
+              <a className="flex h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <div className="aspect-square bg-white p-3">
+                  {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
+                </div>
+                <div className="space-y-1 px-3 pb-3">
+                  <h2 className="line-clamp-2 min-h-10 text-sm leading-5 text-neutral-800">{product.name}</h2>
+                  <p className="text-base font-semibold text-neutral-950">{formatBrl(product.priceCents ?? 0)}</p>
+                  <ProductSaleMeta soldCount={product.soldCount} />
+                </div>
+              </a>
+            </Link>
           );
         })}
       </div>
-      {isError && <p className="text-sm text-muted-foreground">Não foi possível carregar a loja.</p>}
-      {!isError && products.length === 0 && <p className="text-sm text-muted-foreground">Nenhum produto com preço publicado.</p>}
+      {isError && <p className="text-sm text-neutral-500">Não foi possível carregar a loja.</p>}
+      {!isError && products.length === 0 && <p className="text-sm text-neutral-500">Nenhum produto com preço publicado.</p>}
     </main>
   );
 }

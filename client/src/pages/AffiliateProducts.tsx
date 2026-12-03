@@ -1,3 +1,4 @@
+import { ProductSaleMeta } from "@/components/ProductSaleMeta";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
@@ -49,15 +50,15 @@ export default function AffiliateProducts() {
         </p>
       )}
       {data && !data.ready && <p className="text-sm text-muted-foreground">{data.message}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {(data?.products ?? []).map(product => {
           const image = product.imageUrls[0];
           const ready = Boolean(product.priceCents);
           const generated = links[product.id];
           const showPromo = Boolean(product.promo || product.compareAtCents);
           return (
-            <article key={product.id} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="relative aspect-square bg-white">
+            <article key={product.id} className="flex flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm">
+              <div className="relative aspect-square bg-white p-3">
                 {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
                 {showPromo && (
                   <span className="absolute right-3 top-3 rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">
@@ -65,18 +66,19 @@ export default function AffiliateProducts() {
                   </span>
                 )}
               </div>
-              <div className="flex flex-1 flex-col gap-2 p-3">
-                <h2 className="line-clamp-2 text-sm font-medium">{product.name}</h2>
+              <div className="flex flex-1 flex-col gap-1 px-3 pb-3">
+                <h2 className="line-clamp-2 min-h-10 text-sm leading-5 text-neutral-800">{product.name}</h2>
                 {ready && product.priceCents ? (
-                  <p className="text-sm">
-                    <span className="font-semibold">{formatBrl(product.priceCents)}</span>
+                  <p className="text-base font-semibold text-neutral-950">
+                    {formatBrl(product.priceCents)}
                     {product.compareAtCents ? (
-                      <span className="ml-2 text-muted-foreground line-through">{formatBrl(product.compareAtCents)}</span>
+                      <span className="ml-2 text-xs font-normal text-neutral-400 line-through">{formatBrl(product.compareAtCents)}</span>
                     ) : null}
                   </p>
                 ) : (
-                  <p className="text-xs text-muted-foreground">A equipe ainda não definiu o preço deste produto.</p>
+                  <p className="text-xs text-neutral-500">A equipe ainda não definiu o preço deste produto.</p>
                 )}
+                <ProductSaleMeta soldCount={product.soldCount} />
                 {ready && (
                   <p className="text-xs font-medium text-emerald-700">
                     +{formatBrl(product.commissionCents ?? 0)} por venda

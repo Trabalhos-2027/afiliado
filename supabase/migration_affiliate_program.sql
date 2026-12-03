@@ -525,7 +525,10 @@ WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500
 UPDATE brand_products p
 SET
   "imageUrls" = '["/products/xicle-body-splash-150ml.webp"]'::jsonb,
-  "volumeMl" = 150,
+  name = 'Xiclé Body Splash Tutti-Fruti 200ml',
+  description = 'Body splash tutti-fruti de 200ml. Notas de banana, laranja, maçã verde e uva. Cheiro que vira memória.',
+  "approvedInfo" = 'Body splash tutti-fruti 200ml. Notas: banana, laranja, maçã verde e uva. Mais leve que um perfume, feito para borrifar e retocar. Fixação prolongada conforme o tipo de pele.',
+  "volumeMl" = 200,
   "updatedAt" = NOW()
 FROM brands b
 WHERE p."brandId" = b.id AND b.slug = 'xicle' AND p.slug = 'body-splash-tutti-fruti-150ml';
@@ -552,3 +555,54 @@ SET
   "accentColor" = '#2b2b2b',
   "updatedAt" = NOW()
 WHERE slug = 'masc-professional-hair';
+
+-- Perfume Angely 60ml, da Beunik. O anúncio da Shopee não mostrou o preço nem o peso.
+-- Volume 60 ml está no frasco, na caixa e na descrição.
+INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
+VALUES (
+  'beunik',
+  'Beunik',
+  'Marca do perfume Angely.',
+  'published',
+  11,
+  NOW()
+)
+ON CONFLICT (slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  description = EXCLUDED.description,
+  status = 'published',
+  "publishedAt" = COALESCE(brands."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();
+
+INSERT INTO brand_products (
+  "brandId", slug, name, category, description, "usageGuidelines", "approvedInfo",
+  "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
+)
+SELECT
+  b.id,
+  'perfume-angely-60ml',
+  'Perfume Angely 60ml',
+  'Perfume',
+  $angely$Perfume feminino Angely, 60 ml. A foto mostra o frasco e a caixa com 60 ml.
+
+O texto do anúncio descreve a fragrância como delicada, suave, elegante, doce e sofisticada, para o dia a dia ou ocasiões especiais, com fixação agradável na pele.$angely$,
+  $usoangely$Uso diário ou em ocasiões especiais.$usoangely$,
+  $okangely$Perfume Angely, 60 ml. Fragrância feminina.$okangely$,
+  '["/products/perfume-angely-60ml.webp"]'::jsonb,
+  60,
+  'published',
+  1,
+  NOW()
+FROM brands b
+WHERE b.slug = 'beunik'
+ON CONFLICT ("brandId", slug) DO UPDATE SET
+  name = EXCLUDED.name,
+  category = EXCLUDED.category,
+  description = EXCLUDED.description,
+  "usageGuidelines" = EXCLUDED."usageGuidelines",
+  "approvedInfo" = EXCLUDED."approvedInfo",
+  "imageUrls" = EXCLUDED."imageUrls",
+  "volumeMl" = EXCLUDED."volumeMl",
+  status = 'published',
+  "publishedAt" = COALESCE(brand_products."publishedAt", EXCLUDED."publishedAt"),
+  "updatedAt" = NOW();

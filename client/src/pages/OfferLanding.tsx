@@ -1,3 +1,4 @@
+import { ProductSaleMeta } from "@/components/ProductSaleMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -112,6 +113,7 @@ export default function OfferLanding() {
         <h1 className="text-3xl font-semibold">{product.name}</h1>
         {product.description ? <p className="text-muted-foreground whitespace-pre-line">{product.description}</p> : null}
         <ProductShipping product={product} />
+        <ProductSaleMeta soldCount={product.soldCount} />
         {product.priceCents ? (
           <p className="text-2xl font-semibold">
             {formatBrl(product.priceCents)}

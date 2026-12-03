@@ -69,7 +69,7 @@ export function BrandCard({ brand }: { brand: BrandCardData }) {
           }}
         >
           {brand.coverUrl && (
-            <img src={brand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" loading="lazy" />
+            <img src={brand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
           )}
           {brand.logoUrl ? (
             <img
