@@ -65,7 +65,7 @@ export default function AffiliatePoints() {
         <h2 className="font-semibold">Produtos para trocar</h2>
         {(data?.products.length ?? 0) === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            Nenhum produto com pontos ainda. A equipe define o valor de cada um no admin.
+            Nenhum produto com preço ainda. Os pontos são o preço multiplicado por 25.
           </p>
         ) : (
           <ul className="mt-2 divide-y divide-border">

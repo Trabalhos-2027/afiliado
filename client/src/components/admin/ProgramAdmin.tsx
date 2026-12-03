@@ -27,13 +27,6 @@ export function ProgramAdmin() {
     },
     onError: error => toast.error(error.message),
   });
-  const setPoints = trpc.affiliateProgram.admin.setProductPoints.useMutation({
-    onSuccess: () => {
-      utils.affiliateProgram.admin.products.invalidate();
-      utils.affiliateProgram.points.invalidate();
-    },
-    onError: error => toast.error(error.message),
-  });
   const upload = trpc.affiliateProgram.admin.uploadMaterial.useMutation({
     onSuccess: () => {
       utils.affiliateProgram.admin.materials.invalidate();
@@ -53,6 +46,8 @@ export function ProgramAdmin() {
   const saveSale = trpc.affiliateProgram.admin.saveSale.useMutation({
     onSuccess: () => {
       utils.affiliateProgram.admin.sales.invalidate();
+      utils.affiliateProgram.admin.products.invalidate();
+      utils.affiliateProgram.points.invalidate();
       utils.affiliateProgram.catalog.invalidate();
       toast.success("Preço e comissão salvos");
     },
@@ -167,7 +162,7 @@ export function ProgramAdmin() {
 
       <Card className="p-5 space-y-3">
         <h2 className="font-semibold">Pontos de cada produto</h2>
-        <p className="text-sm text-muted-foreground">Zero tira o produto da troca. O valor é o que você digitar.</p>
+        <p className="text-sm text-muted-foreground">Cada R$ 1 do preço vale 25 pontos. O número acompanha o preço.</p>
         {products.isLoading ? (
           <Loader2 className="h-5 w-5 animate-spin" />
         ) : (
@@ -178,18 +173,9 @@ export function ProgramAdmin() {
                   <p className="text-sm font-medium">{product.name}</p>
                   <p className="text-xs text-muted-foreground">{product.brandName}</p>
                 </div>
-                <Input
-                  className="w-24"
-                  type="number"
-                  min={0}
-                  defaultValue={product.pointsCost ?? 0}
-                  onBlur={event =>
-                    setPoints.mutate({
-                      brandProductId: product.id,
-                      pointsCost: Math.max(0, Number(event.target.value) || 0),
-                    })
-                  }
-                />
+                <p className="text-sm font-semibold tabular-nums">
+                  {product.pointsCost > 0 ? `${product.pointsCost.toLocaleString("pt-BR")} pontos` : "Sem preço"}
+                </p>
               </li>
             ))}
           </ul>
@@ -199,7 +185,7 @@ export function ProgramAdmin() {
       <Card className="p-5 space-y-3">
         <h2 className="font-semibold">Preço, comissão e co-produção</h2>
         <p className="text-sm text-muted-foreground">
-          O preço é o que o cliente paga. A comissão é a porcentagem desse preço e fica com a afiliada do link ou do cupom. A co-produção é o derramamento: cada usuário listado ganha o valor em reais em toda venda paga deste produto.
+          O preço é o que o cliente paga. A comissão é a porcentagem desse preço e fica com a afiliada do link ou do cupom. A co-produção também é uma porcentagem do preço, dividida entre as pessoas listadas em cada venda paga.
         </p>
         {sales.data && !sales.data.ready && <p className="text-sm text-muted-foreground">{sales.data.message}</p>}
         <div className="hidden gap-2 text-xs font-medium text-neutral-500 sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_7.5rem_5.5rem]">
@@ -399,6 +385,16 @@ function SaleRow({
       commissionCents: Math.round((nextPrice * percent) / 100),
       promo: nextPromo,
     });
+    if (priceCents) {
+      for (const person of partners) {
+        if (!person.username || person.amountCents <= 0) continue;
+        const share = person.amountCents / priceCents;
+        const nextAmount = Math.round(nextPrice * share);
+        if (nextAmount > 0 && nextAmount !== person.amountCents) {
+          onAddPartner(person.username, nextAmount);
+        }
+      }
+    }
   }
 
   function updateDraft(index: number, patch: Partial<{ user: string; amount: string }>) {
@@ -437,59 +433,59 @@ function SaleRow({
         />
         <span className="sm:hidden">Promo</span>
       </label>
-      <div className="space-y-2 rounded-xl bg-muted/50 p-3 sm:col-span-5">
+      <div className="space-y-3 rounded-xl bg-muted/50 p-3 sm:col-span-5">
         <p className="text-xs font-medium">Co-produção deste produto</p>
-        {partners.map(person => (
-          <div key={person.id} className="flex items-center justify-between gap-2 text-sm">
-            <span>
-              @{person.username ?? person.name} · R$ {centsToInput(person.amountCents)} por venda
-            </span>
-            <button type="button" onClick={() => onRemovePartner(person.id)} aria-label="Remover co-produção">
-              <Trash2 className="h-4 w-4" />
-            </button>
+        {partners.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {partners.map(person => (
+              <div key={person.id} className="flex items-center gap-2 rounded-md bg-white px-2 py-1 text-sm">
+                <span>
+                  @{person.username ?? person.name} · {centsToPercent(person.amountCents, priceCents) || "0"}%
+                </span>
+                <button type="button" onClick={() => onRemovePartner(person.id)} aria-label="Remover co-produção">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
           </div>
-        ))}
-        <div className="hidden gap-2 text-xs text-neutral-500 sm:grid sm:grid-cols-[10rem_8rem_auto]">
-          <span>Usuário</span>
-          <span>R$ por venda</span>
-          <span />
+        )}
+        <div className="grid gap-3 lg:grid-cols-3">
+          {partnerDrafts.map((draft, index) => (
+            <div key={index} className="grid grid-cols-[1fr_5.5rem_auto] items-end gap-2">
+              <label>
+                <span className="mb-1 block text-xs text-neutral-500">Usuário</span>
+                <Input
+                  value={draft.user}
+                  aria-label={`Usuário do co-produtor ${index + 1}`}
+                  onChange={event => updateDraft(index, { user: event.target.value })}
+                />
+              </label>
+              <label>
+                <span className="mb-1 block text-xs text-neutral-500">%</span>
+                <Input
+                  value={draft.amount}
+                  inputMode="decimal"
+                  aria-label={`Porcentagem do co-produtor ${index + 1}`}
+                  onChange={event => updateDraft(index, { amount: event.target.value })}
+                />
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!draft.user.trim() || inputToPercent(draft.amount) <= 0 || !inputToCents(price)}
+                onClick={() => {
+                  const salePrice = inputToCents(price);
+                  const percent = inputToPercent(draft.amount);
+                  if (!salePrice || percent <= 0) return;
+                  onAddPartner(draft.user.trim(), Math.round((salePrice * percent) / 100));
+                  updateDraft(index, { user: "", amount: "" });
+                }}
+              >
+                Adicionar
+              </Button>
+            </div>
+          ))}
         </div>
-        {partnerDrafts.map((draft, index) => (
-          <div key={index} className="flex flex-wrap gap-2">
-            <label>
-              <span className="mb-1 block text-xs text-neutral-500 sm:hidden">Usuário</span>
-              <Input
-                className="w-40"
-                value={draft.user}
-                aria-label={`Usuário do co-produtor ${index + 1}`}
-                onChange={event => updateDraft(index, { user: event.target.value })}
-              />
-            </label>
-            <label>
-              <span className="mb-1 block text-xs text-neutral-500 sm:hidden">R$ por venda</span>
-              <Input
-                className="w-32"
-                value={draft.amount}
-                inputMode="decimal"
-                aria-label={`Valor do co-produtor ${index + 1}`}
-                onChange={event => updateDraft(index, { amount: event.target.value })}
-              />
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!draft.user.trim() || !inputToCents(draft.amount)}
-              onClick={() => {
-                const amount = inputToCents(draft.amount);
-                if (!amount) return;
-                onAddPartner(draft.user.trim(), amount);
-                updateDraft(index, { user: "", amount: "" });
-              }}
-            >
-              Adicionar
-            </Button>
-          </div>
-        ))}
       </div>
     </li>
   );

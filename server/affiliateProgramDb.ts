@@ -77,6 +77,11 @@ export async function savePointRules(rules: PointRules) {
     });
 }
 
+function pointsFromPrice(priceCents: number | null) {
+  if (!priceCents || priceCents <= 0) return 0;
+  return Math.round((priceCents * 25) / 100);
+}
+
 export async function listProductPoints() {
   try {
     const db = await database();
@@ -85,13 +90,21 @@ export async function listProductPoints() {
         id: brandProducts.id,
         name: brandProducts.name,
         brandName: brands.name,
-        pointsCost: affiliateProductPoints.pointsCost,
+        priceCents: affiliateSaleProducts.priceCents,
       })
       .from(brandProducts)
       .innerJoin(brands, eq(brands.id, brandProducts.brandId))
-      .leftJoin(affiliateProductPoints, eq(affiliateProductPoints.brandProductId, brandProducts.id))
+      .leftJoin(affiliateSaleProducts, eq(affiliateSaleProducts.brandProductId, brandProducts.id))
       .orderBy(brands.name, brandProducts.name);
-    return { ready: true as const, products: rows };
+    return {
+      ready: true as const,
+      products: rows.map(row => ({
+        id: row.id,
+        name: row.name,
+        brandName: row.brandName,
+        pointsCost: pointsFromPrice(row.priceCents),
+      })),
+    };
   } catch (error) {
     if (missingTable(error)) return { ready: false as const, products: [], message: MIGRATION };
     throw error;
@@ -215,6 +228,7 @@ export async function saveSaleProduct(input: {
         updatedAt: new Date(),
       },
     });
+  await setProductPoints(input.brandProductId, pointsFromPrice(input.priceCents));
 }
 
 export async function getPublishedSale(brandSlug: string, productSlug: string) {
