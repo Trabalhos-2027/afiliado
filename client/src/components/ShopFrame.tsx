@@ -24,9 +24,6 @@ export function ShopFrame({
   const title = storeTitle(host);
   return (
     <div className="min-h-screen bg-[#f6f6f6] text-neutral-900">
-      <div className="flex justify-center px-4 pt-3">
-        <p className="rounded-full bg-neutral-950 px-4 py-1.5 text-[11px] tracking-wide text-white">Compra pelo site</p>
-      </div>
       {host ? <StoreBanner host={host} title={title} /> : null}
       <div className="mx-auto max-w-6xl px-4 py-6">{children}</div>
       <footer className="border-t border-neutral-200 bg-white">
@@ -42,19 +39,19 @@ export function ShopFrame({
 function StoreBanner({ host, title }: { host: StoreHost; title: string }) {
   return (
     <section className="bg-neutral-900">
-      <div className="relative h-52 sm:h-72">
+      <div className="relative h-72 sm:h-[28rem] lg:h-[34rem]">
         {host.bannerImageUrl ? (
           <img src={host.bannerImageUrl} alt="" className="h-full w-full object-cover" />
         ) : (
           <div className="h-full w-full bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-700" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
-          <div className="mx-auto flex max-w-6xl items-end gap-4 px-4 pb-5">
+          <div className="mx-auto flex max-w-6xl items-end gap-4 px-4 pb-6">
             <UserAvatar
               src={host.profileImageUrl}
               name={host.name || host.username || "Loja"}
-              size={88}
+              size={104}
               className="ring-4 ring-white"
             />
             <div className="min-w-0 pb-2 text-white">
