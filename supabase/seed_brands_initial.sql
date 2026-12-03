@@ -100,14 +100,14 @@ INSERT INTO brand_products (
 )
 SELECT b.id,
   'body-splash-tutti-fruti-150ml',
-  'Xiclé Body Splash Tutti-Fruti 200ml',
+  'Xiclé Body Splash Tutti-Fruti 150ml',
   'Body splash',
-  'Body splash tutti-fruti de 200ml. Notas de banana, laranja, maçã verde e uva. Cheiro que vira memória.',
+  'Body splash tutti-fruti de 150ml. Notas de banana, laranja, maçã verde e uva. Cheiro que vira memória.',
   '1) Prefira pele hidratada (hidratante sem perfume após o banho).
 2) Borrife a um palmo de distância nos pontos de calor: pescoço, colo, pulsos e atrás dos joelhos.
 3) Pode aplicar também no cabelo e na roupa.
 4) Reaplique ao longo do dia, se desejar. Produto de uso externo. A fixação varia conforme o tipo de pele.',
-  'Body splash tutti-fruti 200ml. Notas: banana, laranja, maçã verde e uva. Mais leve que um perfume, feito para borrifar e retocar. Fixação prolongada conforme o tipo de pele.',
+  'Body splash tutti-fruti 150ml. Notas: banana, laranja, maçã verde e uva. Mais leve que um perfume, feito para borrifar e retocar. Fixação prolongada conforme o tipo de pele.',
   'published',
   1,
   NOW()

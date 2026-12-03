@@ -50,14 +50,14 @@ export default function AffiliateProducts() {
         </p>
       )}
       {data && !data.ready && <p className="text-sm text-muted-foreground">{data.message}</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {(data?.products ?? []).map(product => {
           const image = product.imageUrls[0];
           const ready = Boolean(product.priceCents);
           const generated = links[product.id];
           const showPromo = Boolean(product.promo || product.compareAtCents);
           return (
-            <article key={product.id} className="flex flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm">
+            <article key={product.id} className="flex h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm">
               <div className="relative aspect-square bg-white p-3">
                 {image ? <img src={image} alt="" className="h-full w-full object-contain" /> : null}
                 {showPromo && (
@@ -67,7 +67,7 @@ export default function AffiliateProducts() {
                 )}
               </div>
               <div className="flex flex-1 flex-col gap-1 px-3 pb-3">
-                <h2 className="line-clamp-2 min-h-10 text-sm leading-5 text-neutral-800">{product.name}</h2>
+                <h2 className="line-clamp-2 h-10 text-sm leading-5 text-neutral-800">{product.name}</h2>
                 {ready && product.priceCents ? (
                   <p className="text-base font-semibold text-neutral-950">
                     {formatBrl(product.priceCents)}

@@ -117,12 +117,12 @@ export default function Home() {
 
       {brands.length > 0 && (
         <section className="container pb-16">
-          <div className="max-w-5xl mx-auto space-y-5">
+          <div className="max-w-6xl mx-auto space-y-5">
             <div className="text-center">
               <h2 className="text-2xl md:text-3xl font-bold">Marcas do movimento</h2>
               <p className="text-muted-foreground mt-1">Todas dentro da mesma comunidade.</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {brands.map(brand => (
                 <BrandCard key={brand.id} brand={brand} />
               ))}

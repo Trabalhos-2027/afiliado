@@ -51,62 +51,35 @@ export function BrandAvatar({
 }
 
 export function BrandCard({ brand }: { brand: BrandCardData }) {
-  const accent = brand.accentColor ?? "var(--accent)";
+  const image = brand.logoUrl || brand.coverUrl;
+  const countLabel =
+    typeof brand.productCount !== "number"
+      ? null
+      : brand.productCount === 0
+        ? "Nenhum produto"
+        : `${brand.productCount} ${brand.productCount === 1 ? "produto" : "produtos"}`;
 
   return (
-    <Link href={`/marcas/${brand.slug}`}>
-      <a className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[box-shadow,transform] duration-200 hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        {/* Faixa de destaque fina — não compete com a logo */}
-        <div className="h-1.5 w-full shrink-0" style={{ backgroundColor: accent }} aria-hidden />
-
-        {/* Área da logo: espaço generoso, fundo suave, logo completa */}
-        <div
-          className="relative flex h-28 sm:h-32 items-center justify-center px-6 py-5"
-          style={{
-            background: brand.coverUrl
-              ? undefined
-              : `linear-gradient(180deg, ${softTint(brand.accentColor, 0.18)} 0%, ${softTint(brand.accentColor, 0.05)} 100%)`,
-          }}
-        >
-          {brand.coverUrl && (
-            <img src={brand.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-          )}
-          {brand.logoUrl ? (
-            <img
-              src={brand.logoUrl}
-              alt={`Logo ${brand.name}`}
-              className="relative z-[1] max-h-16 sm:max-h-20 w-full max-w-[200px] object-contain drop-shadow-sm"
-              loading="lazy"
-            />
-          ) : (
-            <div
-              className="relative z-[1] flex h-16 w-16 items-center justify-center rounded-2xl text-2xl font-bold shadow-sm"
-              style={{ backgroundColor: accent, color: readableTextColor(brand.accentColor) }}
-            >
-              {brand.name.charAt(0).toUpperCase()}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4 pt-3 border-t border-border/60">
-          <h3 className="text-lg font-semibold leading-tight tracking-tight">{brand.name}</h3>
-          {brand.communicationConcept && (
-            <p className="text-sm font-medium leading-snug" style={{ color: accent }}>
-              {brand.communicationConcept}
-            </p>
-          )}
-          {brand.description && (
-            <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground leading-relaxed">{brand.description}</p>
-          )}
-          {typeof brand.productCount === "number" && (
-            <p className="mt-auto pt-2 text-xs text-muted-foreground">
-              {brand.productCount === 0
-                ? "Nenhum produto publicado ainda"
-                : `${brand.productCount} ${brand.productCount === 1 ? "produto" : "produtos"}`}
-            </p>
-          )}
-        </div>
-      </a>
+    <Link
+      href={`/marcas/${brand.slug}`}
+      className="flex h-full min-h-full flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+    >
+      <div className="aspect-square bg-white p-3">
+        {image ? (
+          <img src={image} alt="" className="h-full w-full object-contain" />
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center text-3xl font-semibold"
+            style={{ color: readableTextColor(brand.accentColor), backgroundColor: brand.accentColor ?? "#e5e5e5" }}
+          >
+            {brand.name.charAt(0).toUpperCase()}
+          </div>
+        )}
+      </div>
+      <div className="mt-auto flex min-h-[72px] flex-col justify-between px-3 pb-3">
+        <h3 className="line-clamp-2 h-10 text-sm leading-5 text-neutral-800">{brand.name}</h3>
+        {countLabel ? <p className="text-sm leading-5 text-neutral-500">{countLabel}</p> : <span className="h-5" />}
+      </div>
     </Link>
   );
 }

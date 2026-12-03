@@ -172,7 +172,7 @@ export default function Dashboard() {
               <a className="text-sm text-accent hover:underline">Ver todas</a>
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {home.brands.slice(0, 3).map(brand => (
               <BrandCard key={brand.id} brand={brand} />
             ))}

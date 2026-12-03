@@ -525,10 +525,10 @@ WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500
 UPDATE brand_products p
 SET
   "imageUrls" = '["/products/xicle-body-splash-150ml.webp"]'::jsonb,
-  name = 'Xiclé Body Splash Tutti-Fruti 200ml',
-  description = 'Body splash tutti-fruti de 200ml. Notas de banana, laranja, maçã verde e uva. Cheiro que vira memória.',
-  "approvedInfo" = 'Body splash tutti-fruti 200ml. Notas: banana, laranja, maçã verde e uva. Mais leve que um perfume, feito para borrifar e retocar. Fixação prolongada conforme o tipo de pele.',
-  "volumeMl" = 200,
+  name = 'Xiclé Body Splash Tutti-Fruti 150ml',
+  description = 'Body splash tutti-fruti de 150ml. Notas de banana, laranja, maçã verde e uva. Cheiro que vira memória.',
+  "approvedInfo" = 'Body splash tutti-fruti 150ml. Notas: banana, laranja, maçã verde e uva. Mais leve que um perfume, feito para borrifar e retocar. Fixação prolongada conforme o tipo de pele.',
+  "volumeMl" = 150,
   "updatedAt" = NOW()
 FROM brands b
 WHERE p."brandId" = b.id AND b.slug = 'xicle' AND p.slug = 'body-splash-tutti-fruti-150ml';

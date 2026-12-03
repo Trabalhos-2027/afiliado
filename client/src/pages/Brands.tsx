@@ -7,7 +7,7 @@ export default function Brands() {
   const { data: brands = [], isLoading } = trpc.brands.listPublished.useQuery();
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold">Marcas e produtos</h1>
         <p className="text-muted-foreground mt-1">
@@ -28,7 +28,7 @@ export default function Brands() {
           </p>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {brands.map(brand => (
             <BrandCard key={brand.id} brand={brand} />
           ))}
