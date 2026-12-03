@@ -621,25 +621,14 @@ WHERE p."brandId" = b.id AND b.slug = 'lizin' AND p.slug = 'mascara-redutora-500
 
 UPDATE brands
 SET
-  description = 'Marca Be Unik. No catálogo: perfume Angely, Doutorzinho Lyora Active e máscara Banho de Verniz.',
+  description = 'Marca Be Unik. No catálogo: perfume Angely, perfume Solares, Doutorzinho Lyora Active e máscara Banho de Verniz.',
+  "logoUrl" = '/brands/beunik-logo.png',
+  "accentColor" = '#2c1810',
   "updatedAt" = NOW()
 WHERE slug = 'beunik';
 
-INSERT INTO brands (slug, name, description, status, "sortOrder", "publishedAt")
-VALUES (
-  'solares',
-  'Solares',
-  'Perfume masculino Solares, 60 ml.',
-  'published',
-  12,
-  NOW()
-)
-ON CONFLICT (slug) DO UPDATE SET
-  name = EXCLUDED.name,
-  description = EXCLUDED.description,
-  status = 'published',
-  "publishedAt" = COALESCE(brands."publishedAt", EXCLUDED."publishedAt"),
-  "updatedAt" = NOW();
+DELETE FROM brand_products p USING brands b WHERE p."brandId" = b.id AND b.slug = 'solares';
+DELETE FROM brands WHERE slug = 'solares';
 
 INSERT INTO brand_products (
   "brandId", slug, name, category, description, "approvedInfo",
@@ -737,13 +726,13 @@ INSERT INTO brand_products (
   "imageUrls", "volumeMl", status, "sortOrder", "publishedAt"
 )
 SELECT b.id, 'perfume-solares-60ml', 'Perfume Solares 60ml', 'Perfume',
-  $d13$Perfume masculino Solares, 60 ml, como impresso no frasco.
+  $d13$Perfume masculino Solares, da Be Unik, 60 ml, como impresso no frasco.
 
 O anúncio descreve fragrância marcante, notas quentes, amadeirado e alta fixação, para noites, eventos e ocasiões especiais.$d13$,
   $d14$Perfume Solares, 60 ml. Fragrância masculina.$d14$,
   '["/products/perfume-solares-60ml.webp"]'::jsonb,
-  60, 'published', 1, NOW()
-FROM brands b WHERE b.slug = 'solares'
+  60, 'published', 4, NOW()
+FROM brands b WHERE b.slug = 'beunik'
 ON CONFLICT ("brandId", slug) DO UPDATE SET
   name = EXCLUDED.name, category = EXCLUDED.category, description = EXCLUDED.description,
   "approvedInfo" = EXCLUDED."approvedInfo", "imageUrls" = EXCLUDED."imageUrls",
@@ -833,7 +822,7 @@ JOIN (VALUES
   ('masc-professional-hair', 'kit-queen-trat-250g', 5000, 8500),
   ('beunik', 'doutorzinho-lyora-active-200g', 2495, 4990),
   ('beunik', 'mascara-banho-de-verniz-500g', 4050, 7550),
-  ('solares', 'perfume-solares-60ml', 3664, 7164),
+  ('beunik', 'perfume-solares-60ml', 3664, 7164),
   ('xicle', 'finalizador-cacheadas-xicle-livre-500g', 8500, 12000),
   ('xicle', 'mascara-girl-power-500g', 9400, 12900),
   ('xicle', 'mascara-mxtd-500g', 6400, 9900),
