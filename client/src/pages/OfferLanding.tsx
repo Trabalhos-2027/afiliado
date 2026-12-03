@@ -1,10 +1,11 @@
 import { ProductSaleMeta } from "@/components/ProductSaleMeta";
+import { ShopFrame, type StoreHost } from "@/components/ShopFrame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useRoute } from "wouter";
+import { Link, useRoute } from "wouter";
 import { toast } from "sonner";
 
 function formatBrl(cents: number) {
@@ -42,6 +43,14 @@ export default function OfferLanding() {
   const search = new URLSearchParams(window.location.search);
   const affiliateUsername = search.get("a") ?? undefined;
   const linkId = Number(search.get("l") || 0);
+  const hostQuery = trpc.affiliateProgram.storeHost.useQuery(
+    { username: affiliateUsername ?? "" },
+    { enabled: Boolean(affiliateUsername), retry: false }
+  );
+  const host = (affiliateUsername ? hostQuery.data : null) as StoreHost | null;
+  const backHref = affiliateUsername
+    ? `/loja?a=${encodeURIComponent(affiliateUsername)}${linkId ? `&l=${linkId}` : ""}`
+    : "/loja";
   const [coupon, setCoupon] = useState("");
   const [counted, setCounted] = useState(false);
   const recordClick = trpc.affiliateProgram.recordClick.useMutation();
@@ -104,11 +113,15 @@ export default function OfferLanding() {
   const image = product.imageUrls[0];
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-5xl gap-8 p-4 md:grid-cols-2 md:p-10">
-      <div className="overflow-hidden rounded-3xl bg-white">
-        {image ? <img src={image} alt="" className="aspect-square w-full object-contain" /> : null}
+    <ShopFrame host={host}>
+    <main className="grid gap-8 md:grid-cols-2">
+      <Link href={backHref} className="text-sm text-neutral-500 underline md:col-span-2">
+        Voltar para a loja
+      </Link>
+      <div className="overflow-hidden rounded-md border border-neutral-200 bg-white">
+        {image ? <img src={image} alt="" className="aspect-square w-full object-contain p-4" /> : null}
       </div>
-      <div className="flex flex-col justify-center gap-4">
+      <div className="flex flex-col justify-center gap-4 rounded-md border border-neutral-200 bg-white p-5">
         <p className="text-sm text-muted-foreground">{product.brandName}</p>
         <h1 className="text-3xl font-semibold">{product.name}</h1>
         {product.description ? <p className="text-muted-foreground whitespace-pre-line">{product.description}</p> : null}
@@ -144,5 +157,6 @@ export default function OfferLanding() {
         <p className="text-xs text-muted-foreground">O pagamento abre na InfinitePay. Depois você volta para esta página.</p>
       </div>
     </main>
+    </ShopFrame>
   );
 }

@@ -11,6 +11,7 @@ import {
   affiliateSaleProducts,
   brandProducts,
   brands,
+  creatorProfiles,
   users,
 } from "../drizzle/schema";
 import { DEFAULT_POINT_RULES, type PointRules } from "../shared/affiliateProgram";
@@ -236,6 +237,23 @@ export async function getPublishedSale(brandSlug: string, productSlug: string) {
   if (!catalog.ready) return { ready: false as const, product: null, message: catalog.message };
   const product = catalog.products.find(item => item.brandSlug === brandSlug && item.slug === productSlug) ?? null;
   return { ready: true as const, product };
+}
+
+export async function getStoreHost(username: string) {
+  const db = await database();
+  const [row] = await db
+    .select({
+      name: users.name,
+      username: users.username,
+      profileImageUrl: creatorProfiles.profileImageUrl,
+      bannerImageUrl: creatorProfiles.bannerImageUrl,
+    })
+    .from(users)
+    .leftJoin(creatorProfiles, eq(creatorProfiles.userId, users.id))
+    .where(eq(users.username, username.toLowerCase().trim()))
+    .limit(1);
+  if (!row?.username) return null;
+  return row;
 }
 
 export async function findUserIdByUsername(username: string) {

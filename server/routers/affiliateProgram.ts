@@ -18,6 +18,7 @@ import {
   getAffiliateDesk,
   getPointRules,
   getPublishedSale,
+  getStoreHost,
   listCoproducers,
   listCoupons,
   listMaterials,
@@ -68,6 +69,9 @@ export const affiliateProgramRouter = router({
   materials: protectedProcedure.query(() => listMaterials()),
   catalog: protectedProcedure.query(() => listSaleCatalog(true)),
   vitrine: publicProcedure.query(() => listSaleCatalog(true)),
+  storeHost: publicProcedure
+    .input(z.object({ username: z.string().trim().min(1).max(50) }))
+    .query(async ({ input }) => getStoreHost(input.username)),
   offer: publicProcedure
     .input(z.object({ brandSlug: z.string().min(1).max(80), productSlug: z.string().min(1).max(80) }))
     .query(async ({ input }) => getPublishedSale(input.brandSlug, input.productSlug)),
