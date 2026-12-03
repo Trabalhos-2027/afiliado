@@ -7,6 +7,9 @@
   "functions": {
     "api/trpc/[...trpc].js": {
       "maxDuration": 30
+    },
+    "api/infinitepay/webhook.js": {
+      "maxDuration": 30
     }
   },
   "rewrites": [

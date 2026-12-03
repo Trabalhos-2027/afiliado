@@ -8,6 +8,7 @@ dist
 .vercel
 api/trpc/[...trpc].js
 api/trpc-handler.cjs
+api/infinitepay/webhook.js
 _legacy
 _extracted
 *.zip

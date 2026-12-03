@@ -4,13 +4,11 @@ import { fileURLToPath } from "url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-await esbuild.build({
-  entryPoints: [path.join(root, "api/trpc/handler.ts")],
+const shared = {
   bundle: true,
   platform: "node",
   target: "node20",
   format: "cjs",
-  outfile: path.join(root, "api/trpc/[...trpc].js"),
   logLevel: "info",
   external: [
     "postgres",
@@ -21,6 +19,18 @@ await esbuild.build({
     "stripe",
     "@vercel/node",
   ],
+};
+
+await esbuild.build({
+  ...shared,
+  entryPoints: [path.join(root, "api/trpc/handler.ts")],
+  outfile: path.join(root, "api/trpc/[...trpc].js"),
 });
 
-console.log("[build-trpc-api] api/trpc/[...trpc].js gerado");
+await esbuild.build({
+  ...shared,
+  entryPoints: [path.join(root, "api/infinitepay/webhook.ts")],
+  outfile: path.join(root, "api/infinitepay/webhook.js"),
+});
+
+console.log("[build-trpc-api] handlers gerados");
