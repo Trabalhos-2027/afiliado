@@ -1,3 +1,4 @@
+import { ProductOffersAdmin } from "@/components/admin/ProductOffersAdmin";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -216,6 +217,8 @@ export function ProgramAdmin() {
           ))}
         </ul>
       </Card>
+
+      <ProductOffersAdmin />
 
       <Card className="p-5 space-y-3">
         <h2 className="font-semibold">Cupons das afiliadas</h2>

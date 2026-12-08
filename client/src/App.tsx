@@ -52,6 +52,9 @@ import Storefront from "./pages/Storefront";
 import OfferLanding from "./pages/OfferLanding";
 import OfferReturn from "./pages/OfferReturn";
 import SalesPanel from "./pages/SalesPanel";
+import OwnCheckout from "./pages/OwnCheckout";
+import OwnCheckoutReturn from "./pages/OwnCheckoutReturn";
+import LandingGateway from "./pages/LandingGateway";
 import PublicLayout from "./components/PublicLayout";
 import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -157,6 +160,9 @@ function Router() {
       <Route path={"/afiliado/cupom"} component={AffiliateLinksPage} />
       <Route path={"/loja"} component={Storefront} />
       <Route path={"/oferta/retorno"} component={OfferReturn} />
+      <Route path={"/compra/retorno"} component={OwnCheckoutReturn} />
+      <Route path={"/comprar/:brandSlug/:productSlug"} component={OwnCheckout} />
+      <Route path={"/oferta/:brandSlug/:productSlug"} component={LandingGateway} />
       <Route path={"/oferta/:brandSlug/:productSlug"} component={OfferLanding} />
       <Route path={"/profile/edit"} component={ProfileEditPage} />
       <Route path={"/profile/:username"} component={PublicProfilePage} />

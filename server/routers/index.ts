@@ -37,6 +37,7 @@ import { campaignsRouter } from "./campaigns";
 import { movementRouter } from "./movement";
 import { affiliateProgramRouter } from "./affiliateProgram";
 import { salesPanelRouter } from "./salesPanel";
+import { salesCheckoutRouter } from "./salesCheckout";
 
 export const appRouter = router({
   system: systemRouter,
@@ -221,6 +222,7 @@ export const appRouter = router({
   movement: movementRouter,
   affiliateProgram: affiliateProgramRouter,
   salesPanel: salesPanelRouter,
+  salesCheckout: salesCheckoutRouter,
 
   users: router({
     search: protectedProcedure
