@@ -1,4 +1,5 @@
 import { useAdminAccess } from "@/hooks/useAdminAccess";
+import { SalesPanelNavLink } from "@/components/SalesPanelNavLink";
 import { cn } from "@/lib/utils";
 import {
   Award,
@@ -190,6 +191,8 @@ export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
       {sections.map(section => (
         <NavSectionBlock key={section.title} section={section} location={location} onNavigate={onNavigate} />
       ))}
+
+      <SalesPanelNavLink location={location} onNavigate={onNavigate} />
 
       {isStaff && (
         <div className="mt-2 px-1">
