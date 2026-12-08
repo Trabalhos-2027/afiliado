@@ -51,6 +51,7 @@ import AffiliateLinks from "./pages/AffiliateLinks";
 import Storefront from "./pages/Storefront";
 import OfferLanding from "./pages/OfferLanding";
 import OfferReturn from "./pages/OfferReturn";
+import SalesPanel from "./pages/SalesPanel";
 import PublicLayout from "./components/PublicLayout";
 import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -114,6 +115,7 @@ const OpenGroupPage = withProtected(OpenGroup);
 const CampaignsPage = withProtected(Campaigns);
 const CampaignDetailPage = withProtected(CampaignDetail);
 const AdminPage = withProtected(Admin);
+const SalesPanelPage = withProtected(SalesPanel);
 const LearnPage = withProtected(Learn);
 const AffiliatePointsPage = withProtected(AffiliatePoints);
 const AffiliateLivesPage = withProtected(AffiliateLives);
@@ -166,6 +168,7 @@ function Router() {
       <Route path={"/community/feed"} component={CommunityPage} />
       <Route path={"/analytics/overview"} component={AnalyticsPage} />
       <Route path={"/admin"} component={AdminPage} />
+      <Route path={"/painel-vendas"} component={SalesPanelPage} />
       <Route path={"/checkout"} component={CheckoutPage} />
       <Route path={"/campanhas/:slug"} component={CampaignDetailPage} />
       <Route path={"/campanhas"} component={CampaignsPage} />
