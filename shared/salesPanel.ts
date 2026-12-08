@@ -4,7 +4,7 @@
  */
 
 /** Usuários que acessam o painel. Mais nomes podem entrar pela variável SALES_PANEL_ADMINS. */
-export const SALES_PANEL_ADMIN_USERNAMES = ["conelheiros"] as const;
+export const SALES_PANEL_ADMIN_USERNAMES = ["conelheiros", "lucasmoreira.ads"] as const;
 
 /** Fuso usado para separar os dias nos relatórios. */
 export const SALES_PANEL_TIMEZONE = "America/Sao_Paulo";

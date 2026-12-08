@@ -17,8 +17,9 @@ import {
 describe("acesso ao painel de vendas", () => {
   it("libera o administrador principal e os nomes da variável", () => {
     const admins = salesPanelAdmins(" @Lucas.Moreira , ,outra");
-    expect(admins).toEqual(["conelheiros", "lucas.moreira", "outra"]);
+    expect(admins).toEqual(["conelheiros", "lucasmoreira.ads", "lucas.moreira", "outra"]);
     expect(canOpenSalesPanel("Conelheiros", admins)).toBe(true);
+    expect(canOpenSalesPanel("LucasMoreira.ads", admins)).toBe(true);
     expect(canOpenSalesPanel("lucas.moreira", admins)).toBe(true);
   });
 
