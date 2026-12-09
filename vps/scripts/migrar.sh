@@ -51,6 +51,8 @@ docker run --rm --network "$NET" -v "$MIG:/migracao" -v "$VPS/scripts:/scripts:r
   "$PG_IMAGE" sh /scripts/importar-na-vps.sh
 
 step "4/5 copiando os arquivos (fotos, capas, materiais)"
+# quem copia roda como o usuário do app (1000) e precisa ler a lista; a pasta de cima continua fechada (700)
+chmod 755 "$MIG" && chmod 644 "$MIG/storage_objects.csv"
 docker run --rm --user 1000:1000 -v "$UPLOADS:/data/uploads" -v "$MIG:/migracao:ro" -v "$VPS/scripts:/scripts:ro" \
   -e OLD_SUPABASE_URL -e UPLOADS_DIR=/data/uploads \
   "$NODE_IMAGE" node /scripts/copiar-arquivos.mjs /migracao/storage_objects.csv
