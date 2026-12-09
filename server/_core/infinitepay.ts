@@ -9,12 +9,51 @@ export function isInfinitePayConfigured() {
 
 type LinkItem = { quantity: number; price: number; description: string };
 
+/** Dados que o checkout próprio já pegou: a InfinitePay abre com eles preenchidos. */
+export type InfinitePayBuyer = {
+  name: string;
+  email: string;
+  /** DDD + número, só dígitos. */
+  phone: string;
+  address?: {
+    cep: string;
+    street: string;
+    number: string;
+    neighborhood: string;
+    city: string;
+    state: string;
+    complement?: string | null;
+  };
+};
+
+/** Formato da documentação da InfinitePay: customer {name, email, phone_number "+55..."} e address {cep só dígitos, ...}. */
+export function infinitePayBuyerFields(buyer: InfinitePayBuyer) {
+  const phone = buyer.phone.replace(/\D/g, "");
+  const fields: Record<string, unknown> = {
+    customer: { name: buyer.name, email: buyer.email, phone_number: `+55${phone}` },
+  };
+  if (buyer.address) {
+    const a = buyer.address;
+    fields.address = {
+      cep: a.cep.replace(/\D/g, ""),
+      street: a.street,
+      number: a.number,
+      neighborhood: a.neighborhood,
+      city: a.city,
+      state: a.state,
+      ...(a.complement ? { complement: a.complement } : {}),
+    };
+  }
+  return fields;
+}
+
 export async function createInfinitePayLink(input: {
   orderNsu: string;
   description: string;
   priceCents: number;
   redirectUrl: string;
   webhookUrl: string;
+  buyer?: InfinitePayBuyer;
 }) {
   if (!ENV.infinitePayHandle) {
     throw new Error("Configure INFINITEPAY_HANDLE no servidor (InfiniteTag, sem o $).");
@@ -29,19 +68,28 @@ export async function createInfinitePayLink(input: {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (ENV.infinitePayApiKey) headers["X-Api-Key"] = ENV.infinitePayApiKey;
 
-  const res = await fetch(LINKS, { method: "POST", headers, body: JSON.stringify(payload) });
-  const json = (await res.json().catch(() => ({}))) as {
-    url?: string;
-    link?: string;
-    checkout_url?: string;
-    message?: string;
-    error?: string;
+  const send = async (body: Record<string, unknown>) => {
+    const res = await fetch(LINKS, { method: "POST", headers, body: JSON.stringify(body) });
+    const json = (await res.json().catch(() => ({}))) as {
+      url?: string;
+      link?: string;
+      checkout_url?: string;
+      message?: string;
+      error?: string;
+    };
+    const url = json.url || json.link || json.checkout_url;
+    return { url: res.ok ? url : undefined, error: json.message || json.error };
   };
-  const url = json.url || json.link || json.checkout_url;
-  if (!res.ok || !url) {
-    throw new Error(json.message || json.error || "A InfinitePay não gerou o link de pagamento.");
+
+  if (input.buyer) {
+    // com os dados do checkout preenchidos; se a InfinitePay recusar, gera o link sem eles pra não travar a compra
+    const filled = await send({ ...payload, ...infinitePayBuyerFields(input.buyer) });
+    if (filled.url) return filled.url;
+    console.warn("[infinitepay] link com dados do comprador recusado, gerando sem eles:", filled.error ?? "sem mensagem");
   }
-  return url;
+  const plain = await send(payload);
+  if (!plain.url) throw new Error(plain.error || "A InfinitePay não gerou o link de pagamento.");
+  return plain.url;
 }
 
 export async function checkInfinitePayPayment(input: {

@@ -287,6 +287,20 @@ export const salesCheckoutRouter = router({
         priceCents: amountCents,
         redirectUrl: `${ENV.appUrl}/compra/retorno`,
         webhookUrl: `${ENV.appUrl}/api/infinitepay/webhook`,
+        buyer: {
+          name: input.name,
+          email,
+          phone,
+          address: {
+            cep: input.cep,
+            street: input.street,
+            number: input.number,
+            neighborhood: input.district,
+            city: input.city,
+            state: input.state,
+            complement: orNull(input.complement),
+          },
+        },
       });
       await createAffiliateOrder({
         orderNsu,
