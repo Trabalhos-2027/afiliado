@@ -110,7 +110,7 @@ function SalesOverview({ filters, products }: { filters: PanelFilters; products:
 }
 
 function PlatformSummary() {
-  const overview = trpc.admin.overview.useQuery();
+  const overview = trpc.adminHub.platform.useQuery();
   const p = overview.data?.platform;
   return (
     <div className="space-y-3">

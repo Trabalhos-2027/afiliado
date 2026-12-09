@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ADMIN_PERMISSIONS } from "../../shared/adminPermissions";
 import { WEEKLY_KINDS } from "../../shared/adminHub";
 import { router, viewProcedure } from "../_core/trpc";
-import { getFollowerTiers, getWeeklyCounts } from "../adminHubDb";
+import { getFollowerTiers, getPlatformNumbers, getWeeklyCounts } from "../adminHubDb";
 
 /** Dados novos da aba Administração unificada. Mesmo acesso das telas de números da Administração. */
 export const adminHubRouter = router({
@@ -11,4 +11,6 @@ export const adminHubRouter = router({
     .query(({ input }) => getWeeklyCounts(input.kind, input.weeks)),
 
   followerTiers: viewProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW).query(() => getFollowerTiers()),
+
+  platform: viewProcedure(ADMIN_PERMISSIONS.ANALYTICS_VIEW).query(() => getPlatformNumbers()),
 });
