@@ -567,7 +567,7 @@ export default function OwnCheckout() {
             style={accent ? { backgroundColor: accent } : undefined}
             disabled={start.isPending}
           >
-            {start.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : `Ir para o pagamento · ${formatCents(total)}`}
+            {start.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : `Finalizar compra · ${formatCents(total)}`}
           </Button>
           <p className="flex items-center justify-center gap-1 text-center text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5" /> Pagamento pela InfinitePay, com Pix ou cartão.
