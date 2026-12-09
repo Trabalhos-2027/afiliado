@@ -14,11 +14,12 @@ import {
   PRODUCT_FILTER_SECTIONS,
   type HubAccess,
   type HubSection,
+  type HubPeriodPreset,
   hubParts,
+  hubPeriodFromPreset,
   parseSection,
   visibleSections,
 } from "@shared/adminHub";
-import { type PeriodPreset, periodFromPreset } from "@shared/salesPanel";
 import {
   AlertTriangle,
   BarChart3,
@@ -82,8 +83,8 @@ export default function AdminHub() {
   const [chosen, setChosen] = useState<HubSection | null>(requested);
   const section = chosen && sections.includes(chosen) ? chosen : sections[0];
 
-  const [preset, setPreset] = useState<PeriodPreset | "custom">("30d");
-  const [period, setPeriod] = useState<Period>(() => periodFromPreset("30d"));
+  const [preset, setPreset] = useState<HubPeriodPreset | "custom">("30d");
+  const [period, setPeriod] = useState<Period>(() => hubPeriodFromPreset("30d"));
   const [productId, setProductId] = useState<number | undefined>();
 
   const products = trpc.salesPanel.products.useQuery({ period }, { enabled: salesReady });
@@ -139,7 +140,7 @@ export default function AdminHub() {
             period={period}
             onPreset={next => {
               setPreset(next);
-              setPeriod(periodFromPreset(next));
+              setPeriod(hubPeriodFromPreset(next));
             }}
             onCustom={next => {
               if (next.from > next.to) return;

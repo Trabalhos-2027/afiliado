@@ -3,6 +3,7 @@ import {
   checkoutStatusSlices,
   customerSegments,
   hubParts,
+  hubPeriodFromPreset,
   moneySplit,
   parseSection,
   shortDay,
@@ -138,5 +139,33 @@ describe("customerSegments", () => {
 describe("shortDay", () => {
   it("mostra dia/mês", () => {
     expect(shortDay("2026-12-07")).toBe("07/12");
+  });
+});
+
+describe("hubPeriodFromPreset", () => {
+  // 04:30 UTC = 01:30 de 9/12 em Brasília (em UTC também é dia 9; o teste de virada fica no 1º/1).
+  const now = new Date("2026-12-09T04:30:00Z");
+
+  it("Hoje é só o dia de hoje em Brasília", () => {
+    expect(hubPeriodFromPreset("today", now)).toEqual({ from: "2026-12-09", to: "2026-12-09" });
+  });
+
+  it("às 23h em Brasília ainda é o mesmo dia (em UTC já virou)", () => {
+    expect(hubPeriodFromPreset("today", new Date("2026-12-10T02:00:00Z"))).toEqual({ from: "2026-12-09", to: "2026-12-09" });
+  });
+
+  it("Ontem é só o dia anterior", () => {
+    expect(hubPeriodFromPreset("yesterday", now)).toEqual({ from: "2026-12-08", to: "2026-12-08" });
+  });
+
+  it("Ontem vira o mês e o ano direito", () => {
+    expect(hubPeriodFromPreset("yesterday", new Date("2027-01-01T12:00:00Z"))).toEqual({
+      from: "2026-12-31",
+      to: "2026-12-31",
+    });
+  });
+
+  it("os outros atalhos seguem iguais aos do Painel de vendas", () => {
+    expect(hubPeriodFromPreset("7d", now)).toEqual({ from: "2026-12-03", to: "2026-12-09" });
   });
 });
