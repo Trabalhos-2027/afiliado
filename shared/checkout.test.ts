@@ -14,6 +14,7 @@ import {
   isValidPhone,
   landingRedirectUrl,
   normalizePhone,
+  offerCommissionCents,
   offerTotalCents,
   pickAttribution,
   slugify,
@@ -96,5 +97,17 @@ describe("links", () => {
     expect(slugify("Kit 2 Xiclé")).toBe("kit-2-xicle");
     expect(isValidGtmId("GTM-WR7V53XV")).toBe(true);
     expect(isValidGtmId("UA-123")).toBe(false);
+  });
+});
+
+describe("offerCommissionCents", () => {
+  it("segue o Programa × quantidade quando a oferta não tem comissão", () => {
+    expect(offerCommissionCents({ commissionCents: null, quantity: 2, priceCents: 11980 }, 599)).toBe(1198);
+    expect(offerCommissionCents({ commissionCents: null, quantity: 3, priceCents: 9900 }, 599)).toBe(1797);
+    expect(offerCommissionCents({ commissionCents: null, quantity: 1, priceCents: 3990 }, null)).toBe(0);
+  });
+  it("usa o valor da oferta quando preenchido e nunca passa do preço", () => {
+    expect(offerCommissionCents({ commissionCents: 500, quantity: 2, priceCents: 6990 }, 599)).toBe(500);
+    expect(offerCommissionCents({ commissionCents: null, quantity: 10, priceCents: 3990 }, 599)).toBe(3990);
   });
 });

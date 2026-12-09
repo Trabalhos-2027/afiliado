@@ -17,7 +17,8 @@ export const salesOffers = pgTable(
     quantity: integer("quantity").default(1).notNull(),
     priceCents: integer("priceCents").notNull(),
     compareAtCents: integer("compareAtCents"),
-    commissionCents: integer("commissionCents").default(0).notNull(),
+    /** Vazio = comissão do Programa × quantidade. */
+    commissionCents: integer("commissionCents"),
     shippingCents: integer("shippingCents").default(0).notNull(),
     active: boolean("active").default(true).notNull(),
     sortOrder: integer("sortOrder").default(0).notNull(),
