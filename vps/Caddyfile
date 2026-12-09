@@ -1,0 +1,14 @@
+# HTTPS automático (Let's Encrypt) para o site e para o painel do banco.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+www.{$APP_DOMAIN} {
+	redir https://{$APP_DOMAIN}{uri} permanent
+}
+
+# pgAdmin (tem login próprio; o usuário do banco é só-leitura)
+{$DB_PANEL_DOMAIN} {
+	reverse_proxy pgadmin:80
+}

@@ -12,3 +12,9 @@ _legacy
 _extracted
 *.zip
 pasted_file_*.png
+
+# pacote da VPS
+build
+vps/.env
+vps/.env.migracao
+vps/migracao/

@@ -9,6 +9,7 @@ import { checkInfinitePayPayment } from "./_core/infinitepay";
 import { confirmAffiliateOrder } from "./affiliateProgramDb";
 import { handleStripeWebhook } from "./stripe-webhook";
 import { serveStatic, setupVite } from "./vite";
+import { mountLocalSupabase } from "./vps/localSupabase";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -30,6 +31,7 @@ async function startServer() {
   const server = createServer(app);
 
   app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), handleStripeWebhook);
+  mountLocalSupabase(app); // VPS: só liga com AUTH_PROVIDER=local
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.post("/api/infinitepay/webhook", async (req, res) => {

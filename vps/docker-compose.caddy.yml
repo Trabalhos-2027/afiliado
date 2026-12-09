@@ -1,0 +1,24 @@
+# HTTPS automático (Let's Encrypt) quando NÃO houver painel. Com Coolify não use este arquivo.
+#   docker compose -f vps/docker-compose.yml -f vps/docker-compose.caddy.yml --env-file vps/.env up -d --build
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?defina APP_DOMAIN}
+      DB_PANEL_DOMAIN: ${DB_PANEL_DOMAIN:-banco.localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    depends_on:
+      - app
+      - pgadmin
+
+volumes:
+  caddy-data:
+  caddy-config:

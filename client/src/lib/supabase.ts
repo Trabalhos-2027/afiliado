@@ -15,7 +15,8 @@ export function getSupabaseConfigError(): string | null {
   if (PLACEHOLDER_MARKERS.some(m => supabaseUrl.includes(m) || supabaseAnonKey.includes(m))) {
     return "O .env ainda tem valores de exemplo. Copie a URL e a chave anon reais em Supabase → Settings → API.";
   }
-  if (!supabaseUrl.startsWith("https://") || !supabaseUrl.includes(".supabase.co")) {
+  const selfHosted = import.meta.env.VITE_AUTH_PROVIDER === "local"; // VPS: login no próprio domínio
+  if (!selfHosted && (!supabaseUrl.startsWith("https://") || !supabaseUrl.includes(".supabase.co"))) {
     return "VITE_SUPABASE_URL deve ser algo como https://abcdefgh.supabase.co";
   }
   if (!supabaseAnonKey.startsWith("eyJ")) {

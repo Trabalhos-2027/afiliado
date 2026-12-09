@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/:path((?!api/).*)", "destination": "https://__NOVO_DOMINIO__/:path", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://__NOVO_DOMINIO__/api/:path*" }
+  ]
+}
