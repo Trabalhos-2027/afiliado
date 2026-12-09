@@ -88,11 +88,14 @@ O Claude faz tudo por SSH. Fica com você:
 
 ### 2. Ensaio (a Supabase só é lida; o site oficial continua na Vercel)
 
-1. Crie o arquivo de acesso:
+1. Grave o acesso à Supabase (quem tem a senha faz; ela não aparece na tela nem no chat):
+   - Supabase → projeto → **Connect** → **Session pooler** → copie a URI e troque `[YOUR-PASSWORD]` pela senha do banco. A mesma URI está na Vercel, na variável `DATABASE_URL` (serve também a de porta 6543).
+   - **Não use "Reset database password"**: isso derruba o site atual, que usa a senha de hoje.
+   - Coolify → **Terminal** → servidor `localhost`, e rode:
    ```bash
-   cp vps/.env.migracao.example vps/.env.migracao
+   bash /opt/conexoes/vps/scripts/colar-acesso-supabase.sh
    ```
-   Preencha a URI do "Session pooler" (Supabase → Connect, porta 5432) e o endereço do projeto Supabase.
+   Cole a URI e aperte Enter. O script testa a leitura e grava `vps/.env.migracao`.
 2. Rode a migração:
    ```bash
    bash vps/scripts/migrar.sh

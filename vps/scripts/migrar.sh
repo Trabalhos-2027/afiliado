@@ -6,8 +6,11 @@
 # A Supabase só é LIDA: nada lá é apagado ou alterado.
 set -euo pipefail
 VPS="$(cd "$(dirname "$0")/.." && pwd)"
-[ -f "$VPS/.env.migracao" ] || { echo "crie vps/.env.migracao a partir de vps/.env.migracao.example"; exit 1; }
+[ -f "$VPS/.env.migracao" ] || { echo "rode antes: bash vps/scripts/colar-acesso-supabase.sh"; exit 1; }
+SOBRESCREVER_DO_COMANDO="${SOBRESCREVER:-}"
 set -a; . "$VPS/.env.migracao"; set +a
+# o que vem no comando (SOBRESCREVER=1 bash ...) vale mais que o arquivo
+[ -z "$SOBRESCREVER_DO_COMANDO" ] || SOBRESCREVER="$SOBRESCREVER_DO_COMANDO"
 : "${SOURCE_DATABASE_URL:?falta SOURCE_DATABASE_URL em vps/.env.migracao}"
 : "${OLD_SUPABASE_URL:?falta OLD_SUPABASE_URL em vps/.env.migracao}"
 PG_IMAGE="${PG_IMAGE:-postgres:17}"
