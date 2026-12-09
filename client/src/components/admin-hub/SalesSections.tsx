@@ -25,6 +25,7 @@ import {
 } from "@shared/adminHub";
 import { useState } from "react";
 import { BarList, COLOR, ChartCard, Donut, Legend, StackedRows, SubTabs, compactCents, paint, paintOne } from "./charts";
+import { ProductFunnel, StoreFunnel } from "./FunnelSections";
 
 export type SectionProps = {
   parts: HubParts;
@@ -65,6 +66,7 @@ function SalesOverview({ filters, products }: { filters: PanelFilters; products:
   return (
     <div className="space-y-6">
       <OverviewTab filters={filters} products={products} />
+      <StoreFunnel filters={filters} />
       {data && money && (
         <div className="grid gap-4 lg:grid-cols-3">
           <ChartCard title="Para onde vai o dinheiro" subtitle="Faturamento pago no período">
@@ -140,6 +142,7 @@ export function SalesSection({ parts, filters }: SectionProps) {
     ...(parts.sales
       ? [
           { id: "pedidos" as const, label: "Pedidos" },
+          { id: "funil" as const, label: "Funil por produto" },
           { id: "carrinhos" as const, label: "Carrinhos abandonados" },
           { id: "clientes" as const, label: "Clientes" },
         ]
@@ -153,6 +156,7 @@ export function SalesSection({ parts, filters }: SectionProps) {
       {parts.sales && <SalesCharts filters={filters} />}
       <SubTabs tabs={tabs} value={tab ?? "pedidos"} onChange={setTab} />
       {tab === "pedidos" && <OrdersTab filters={filters} />}
+      {tab === "funil" && <ProductFunnel filters={filters} />}
       {tab === "carrinhos" && <AbandonedTab filters={filters} />}
       {tab === "clientes" && <CustomersTab />}
       {tab === "loja" && (

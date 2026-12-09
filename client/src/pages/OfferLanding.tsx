@@ -1,5 +1,6 @@
 import { ProductLanding } from "@/components/ProductLanding";
 import type { StoreHost } from "@/components/ShopFrame";
+import { useTrackStore } from "@/hooks/useStoreTracking";
 import { trpc } from "@/lib/trpc";
 import { checkoutUrlFromProduct } from "@shared/checkout";
 import { Loader2 } from "lucide-react";
@@ -29,6 +30,7 @@ export default function OfferLanding() {
     { enabled: Boolean(brandSlug && productSlug) }
   );
   const product = data?.product;
+  useTrackStore("product_view", product?.id, Boolean(product));
 
   useEffect(() => {
     if (counted || !linkId) return;
