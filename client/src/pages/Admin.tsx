@@ -116,7 +116,7 @@ function OverviewTab() {
   );
 }
 
-function UsersTab({ canManageAdmins }: { canManageAdmins: boolean }) {
+export function UsersTab({ canManageAdmins }: { canManageAdmins: boolean }) {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -299,7 +299,7 @@ function UsersTab({ canManageAdmins }: { canManageAdmins: boolean }) {
   );
 }
 
-function GrowthTab() {
+export function GrowthTab() {
   const { data = [], isLoading } = trpc.admin.growth.useQuery({ limit: 30 });
 
   if (isLoading) {
@@ -346,7 +346,7 @@ function GrowthTab() {
   );
 }
 
-function EngagementTab() {
+export function EngagementTab() {
   const { data, isLoading } = trpc.admin.engagement.useQuery();
 
   if (isLoading) {
@@ -398,7 +398,7 @@ function EngagementTab() {
   );
 }
 
-function CommerceTab() {
+export function CommerceTab() {
   const { data, isLoading } = trpc.admin.commerce.useQuery();
 
   if (isLoading) {
@@ -441,7 +441,7 @@ function CommerceTab() {
   );
 }
 
-function LearningTab() {
+export function LearningTab() {
   const { data, isLoading } = trpc.admin.learning.useQuery();
   const access = useAdminAccess();
 
@@ -496,7 +496,7 @@ function LearningTab() {
   );
 }
 
-function ModerationTab({ readOnly = false }: { readOnly?: boolean }) {
+export function ModerationTab({ readOnly = false }: { readOnly?: boolean }) {
   const utils = trpc.useUtils();
   const { data: posts = [], isLoading } = trpc.admin.moderationPosts.useQuery({ limit: 30 });
 
@@ -548,7 +548,7 @@ function ModerationTab({ readOnly = false }: { readOnly?: boolean }) {
   );
 }
 
-function OnlyView({ allow, children }: { allow: boolean; children: React.ReactNode }) {
+export function OnlyView({ allow, children }: { allow: boolean; children: React.ReactNode }) {
   if (allow) return <>{children}</>;
   return (
     <div className="space-y-3">
