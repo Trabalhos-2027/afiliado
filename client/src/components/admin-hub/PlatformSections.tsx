@@ -110,7 +110,7 @@ export function CommunitySection({ parts, access }: SectionProps) {
 }
 
 function CommunityNumbers() {
-  const overview = trpc.admin.overview.useQuery();
+  const overview = trpc.adminHub.platform.useQuery();
   if (overview.isLoading) return <Loading />;
   if (overview.error) return <ErrorState error={overview.error} />;
   const p = overview.data?.platform;

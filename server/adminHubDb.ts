@@ -73,3 +73,61 @@ export async function getFollowerTiers() {
   `);
   return { atGoal: num(result?.at_goal), mid: num(result?.mid), low: num(result?.low) };
 }
+
+/**
+ * Números da comunidade numa consulta só (o admin.overview antigo faz 19 consultas em paralelo
+ * e, pelo pooler do Supabase, uma delas pode ficar presa e travar a página).
+ * Mesmo formato de admin.overview: { platform, sections }.
+ */
+export async function getPlatformNumbers() {
+  const [row] = await rows<Record<string, unknown>>(sql`
+    SELECT
+      (SELECT count(*) FROM users) AS users,
+      (SELECT count(*) FROM users WHERE "lastSignedIn" >= now() - interval '15 minutes') AS online_users,
+      (SELECT count(*) FROM users WHERE "createdAt" >= now() - interval '7 days') AS new_users_week,
+      (SELECT count(*) FROM community_posts) AS posts,
+      (SELECT count(*) FROM post_comments) AS comments,
+      (SELECT count(*) FROM post_likes) AS likes,
+      (SELECT count(*) FROM user_follows) AS follows,
+      (SELECT count(*) FROM product_orders WHERE status::text IN ('paid', 'shipped', 'delivered')) AS paid_orders,
+      (SELECT coalesce(sum("totalPrice"), 0) FROM product_orders WHERE status::text IN ('paid', 'shipped', 'delivered')) AS revenue,
+      (SELECT count(*) FROM user_missions WHERE status::text = 'completed') AS missions_completed,
+      (SELECT count(*) FROM user_achievements) AS achievements_unlocked,
+      (SELECT count(*) FROM training_event_registrations) AS training_registrations,
+      (SELECT count(*) FROM lesson_comments) AS lesson_comments,
+      (SELECT count(*) FROM announcements) AS announcements,
+      (SELECT coalesce(avg("currentFollowers"), 0) FROM follower_progress) AS avg_followers,
+      (SELECT count(*) FROM missions) AS missions,
+      (SELECT count(*) FROM courses) AS courses,
+      (SELECT count(*) FROM training_events) AS training_events,
+      (SELECT count(*) FROM learning_lessons) AS learning_lessons,
+      (SELECT count(*) FROM community_posts WHERE channel::text = 'grupo-aberto') AS grupo_posts
+  `);
+  const n = (key: string) => num(row?.[key]);
+  return {
+    platform: {
+      users: n("users"),
+      onlineUsers: n("online_users"),
+      newUsersWeek: n("new_users_week"),
+      posts: n("posts"),
+      comments: n("comments"),
+      likes: n("likes"),
+      follows: n("follows"),
+      paidOrders: n("paid_orders"),
+      revenue: n("revenue"),
+      missionsCompleted: n("missions_completed"),
+      achievementsUnlocked: n("achievements_unlocked"),
+      trainingRegistrations: n("training_registrations"),
+      lessonComments: n("lesson_comments"),
+      announcements: n("announcements"),
+      avgFollowers: n("avg_followers"),
+    },
+    sections: {
+      missions: n("missions"),
+      courses: n("courses"),
+      trainingEvents: n("training_events"),
+      learningLessons: n("learning_lessons"),
+      grupoPosts: n("grupo_posts"),
+    },
+  };
+}
