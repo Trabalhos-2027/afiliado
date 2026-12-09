@@ -127,15 +127,30 @@ export default function AdminHub() {
   const filters = { period, brandProductId: productFilter ? productId : undefined };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
-          <Shield className="h-7 w-7 text-accent" />
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-3xl">
+          <Shield className="h-6 w-6 shrink-0 text-accent sm:h-7 sm:w-7" />
           Administração
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Vendas, afiliadas, produtos, conteúdo e comunidade num lugar só. Horário de Brasília.
-        </p>
+        {showFilters && (
+          <FilterBar
+            preset={preset}
+            period={period}
+            onPreset={next => {
+              setPreset(next);
+              setPeriod(periodFromPreset(next));
+            }}
+            onCustom={next => {
+              if (next.from > next.to) return;
+              setPreset("custom");
+              setPeriod(next);
+            }}
+            productId={productId}
+            onProduct={productFilter ? setProductId : undefined}
+            products={productOptions}
+          />
+        )}
       </div>
 
       {salesAllowed && salesStatus.error && <ErrorState error={salesStatus.error} />}
@@ -166,25 +181,6 @@ export default function AdminHub() {
           );
         })}
       </nav>
-
-      {showFilters && (
-        <FilterBar
-          preset={preset}
-          period={period}
-          onPreset={next => {
-            setPreset(next);
-            setPeriod(periodFromPreset(next));
-          }}
-          onCustom={next => {
-            if (next.from > next.to) return;
-            setPreset("custom");
-            setPeriod(next);
-          }}
-          productId={productId}
-          onProduct={productFilter ? setProductId : undefined}
-          products={productOptions}
-        />
-      )}
 
       <Section key={section} parts={parts} access={access} filters={filters} products={products.data ?? []} />
     </div>
