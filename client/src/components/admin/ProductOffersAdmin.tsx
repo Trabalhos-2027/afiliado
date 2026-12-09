@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
-import { checkoutPath, offerCommissionCents, slugify } from "@shared/checkout";
+import { autoOffer, checkoutPath, offerCommissionCents, slugify } from "@shared/checkout";
 import { formatCents, parseMoneyToCents } from "@shared/salesPanel";
 import { Copy, Loader2, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -255,6 +255,7 @@ export function ProductOffersAdmin() {
   const product = products.find(item => item.id === productId) ?? null;
   const productOffers = product ? offers.filter(offer => offer.brandProductId === product.id) : [];
   const page = product ? pages.find(item => item.brandProductId === product.id) : undefined;
+  const automatic = product && !productOffers.some(offer => offer.active) ? autoOffer(product) : null;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
 
   return (
@@ -262,8 +263,9 @@ export function ProductOffersAdmin() {
       <div className="space-y-1">
         <h2 className="font-semibold">Ofertas do checkout próprio</h2>
         <p className="text-sm text-muted-foreground">
-          Cada oferta tem preço, frete e comissão fixa em reais para a afiliada. A landing page do produto recebe quem clica
-          no link da afiliada (/oferta/marca/produto?a=usuário), e o botão Comprar da landing abre o checkout da oferta.
+          Todo produto com preço no Programa já tem checkout: 1 unidade, frete grátis e comissão do Programa. Cadastre
+          ofertas aqui só para kits ou preços diferentes. A landing page do produto recebe quem clica no link da afiliada
+          (/oferta/marca/produto?a=usuário), e o botão Comprar da landing abre o checkout.
         </p>
       </div>
 
@@ -315,6 +317,28 @@ export function ProductOffersAdmin() {
             <code className="rounded bg-muted px-1.5 py-0.5">
               {origin}/oferta/{product.brandSlug}/{product.slug}?a=usuario
             </code>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border p-3 text-sm">
+            {automatic ? (
+              <span>
+                Checkout automático: {automatic.label} · {formatCents(automatic.priceCents)} · frete grátis · comissão do
+                Programa
+              </span>
+            ) : productOffers.some(offer => offer.active) ? (
+              <span>Checkout com as ofertas abaixo.</span>
+            ) : (
+              <span className="text-amber-700">Sem preço no Programa: cadastre o preço para o checkout nascer.</span>
+            )}
+            {(automatic || productOffers.some(offer => offer.active)) && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => copy(`${origin}${checkoutPath(product.brandSlug, product.slug)}`)}
+              >
+                <Copy className="mr-1 h-3.5 w-3.5" /> Link do checkout
+              </Button>
+            )}
           </div>
           <ul className="space-y-3">
             {productOffers.map(offer => (
