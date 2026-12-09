@@ -118,6 +118,39 @@ export function offerCommissionCents(
   return Math.min(unit * Math.max(1, offer.quantity), offer.priceCents);
 }
 
+export const AUTO_OFFER_SLUG = "1-unidade";
+
+/**
+ * Oferta que todo produto com preço no Programa ganha sozinho: 1 unidade, preço e preço "de" do Programa,
+ * frete grátis e comissão do Programa. Assim o checkout nasce junto com o produto, sem cadastro à parte.
+ */
+export function autoOffer(product: { priceCents: number | null; compareAtCents: number | null }) {
+  const priceCents = Math.round(Number(product.priceCents ?? 0));
+  if (priceCents < 100) return null;
+  const compareAt = Math.round(Number(product.compareAtCents ?? 0));
+  return {
+    slug: AUTO_OFFER_SLUG,
+    label: "1 unidade",
+    quantity: 1,
+    priceCents,
+    compareAtCents: compareAt > priceCents ? compareAt : null,
+    commissionCents: null,
+    shippingCents: 0,
+    active: true,
+  };
+}
+
+/** Ofertas do checkout: as cadastradas no admin; sem nenhuma ativa, a oferta automática do produto. */
+export function checkoutOffers<T extends { active: boolean }>(
+  saved: T[],
+  product: { priceCents: number | null; compareAtCents: number | null }
+): (T | NonNullable<ReturnType<typeof autoOffer>>)[] {
+  const active = saved.filter(offer => offer.active);
+  if (active.length) return active;
+  const auto = autoOffer(product);
+  return auto ? [auto] : [];
+}
+
 /** Endereço da landing com a afiliada e a origem do tráfego que vieram no link /oferta. */
 export function landingRedirectUrl(landingUrl: string, from: URLSearchParams) {
   const url = new URL(landingUrl);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ADMIN_PERMISSIONS } from "../../shared/adminPermissions";
 import {
   BRAZIL_STATES,
+  checkoutOffers,
   formatCep,
   isFullName,
   isSafeLandingUrl,
@@ -26,7 +27,6 @@ import {
   attachOrder,
   deleteOffer,
   findLink,
-  findOffer,
   getProductPage,
   getReceipt,
   isCheckoutMissingTable,
@@ -102,14 +102,14 @@ const startInput = target.extend({
   marketingConsent: z.boolean().default(false),
 });
 
-/** Produto publicado + oferta ativa. */
+/** Produto publicado + oferta ativa (a cadastrada ou, sem nenhuma, a automática do produto). */
 async function loadOffer(brandSlug: string, productSlug: string, offerSlug: string) {
   const found = await getPublishedSale(brandSlug, productSlug);
   if (!found.ready) throw new TRPCError({ code: "PRECONDITION_FAILED", message: found.message ?? "Catálogo indisponível" });
   const product = found.product;
   if (!product) throw new TRPCError({ code: "NOT_FOUND", message: "Produto indisponível" });
-  const offer = await findOffer(product.id, offerSlug);
-  if (!offer || !offer.active) throw new TRPCError({ code: "NOT_FOUND", message: "Essa oferta não está mais disponível" });
+  const offer = checkoutOffers(await listOffers(product.id, true), product).find(item => item.slug === offerSlug);
+  if (!offer) throw new TRPCError({ code: "NOT_FOUND", message: "Essa oferta não está mais disponível" });
   return { product, offer };
 }
 
@@ -168,7 +168,7 @@ export const salesCheckoutRouter = router({
           logoUrl: product.logoUrl,
           accentColor: product.accentColor,
         },
-        offers: offers.map(offer => ({
+        offers: checkoutOffers(offers, product).map(offer => ({
           slug: offer.slug,
           label: offer.label,
           quantity: offer.quantity,

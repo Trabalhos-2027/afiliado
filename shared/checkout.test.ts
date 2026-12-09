@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  AUTO_OFFER_SLUG,
+  autoOffer,
+  checkoutOffers,
   checkoutPath,
   discountedPriceCents,
   formatCep,
@@ -109,5 +112,34 @@ describe("offerCommissionCents", () => {
   it("usa o valor da oferta quando preenchido e nunca passa do preço", () => {
     expect(offerCommissionCents({ commissionCents: 500, quantity: 2, priceCents: 6990 }, 599)).toBe(500);
     expect(offerCommissionCents({ commissionCents: null, quantity: 10, priceCents: 3990 }, 599)).toBe(3990);
+  });
+});
+
+describe("checkout automático", () => {
+  it("todo produto com preço ganha a oferta de 1 unidade, com frete grátis e comissão do Programa", () => {
+    expect(autoOffer({ priceCents: 4990, compareAtCents: 5990 })).toEqual({
+      slug: AUTO_OFFER_SLUG,
+      label: "1 unidade",
+      quantity: 1,
+      priceCents: 4990,
+      compareAtCents: 5990,
+      commissionCents: null,
+      shippingCents: 0,
+      active: true,
+    });
+    expect(autoOffer({ priceCents: 4990, compareAtCents: 4990 })?.compareAtCents).toBeNull();
+    expect(autoOffer({ priceCents: null, compareAtCents: null })).toBeNull();
+  });
+
+  it("usa as ofertas cadastradas quando há alguma ativa", () => {
+    const saved = [
+      { slug: "kit-2", active: true },
+      { slug: "velha", active: false },
+    ];
+    expect(checkoutOffers(saved, { priceCents: 3990, compareAtCents: null }).map(o => o.slug)).toEqual(["kit-2"]);
+    expect(checkoutOffers([{ slug: "velha", active: false }], { priceCents: 3990, compareAtCents: null }).map(o => o.slug)).toEqual([
+      AUTO_OFFER_SLUG,
+    ]);
+    expect(checkoutOffers([], { priceCents: null, compareAtCents: null })).toEqual([]);
   });
 });
