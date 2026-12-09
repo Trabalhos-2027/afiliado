@@ -105,6 +105,19 @@ export function offerTotalCents(offer: { priceCents: number; shippingCents: numb
   return discountedPriceCents(offer.priceCents, discountPercent) + Math.max(0, offer.shippingCents);
 }
 
+/**
+ * Comissão da afiliada numa oferta. Sem valor na oferta, segue o Programa:
+ * comissão de 1 unidade × quantidade da oferta, sem passar do preço da oferta.
+ */
+export function offerCommissionCents(
+  offer: { commissionCents: number | null; quantity: number; priceCents: number },
+  programCommissionCents: number | null | undefined
+) {
+  if (offer.commissionCents != null) return Math.max(0, Math.min(offer.commissionCents, offer.priceCents));
+  const unit = Math.max(0, Math.round(Number(programCommissionCents ?? 0)));
+  return Math.min(unit * Math.max(1, offer.quantity), offer.priceCents);
+}
+
 /** Endereço da landing com a afiliada e a origem do tráfego que vieram no link /oferta. */
 export function landingRedirectUrl(landingUrl: string, from: URLSearchParams) {
   const url = new URL(landingUrl);

@@ -12,6 +12,7 @@ import {
   isValidGtmId,
   isValidPhone,
   normalizePhone,
+  offerCommissionCents,
   offerTotalCents,
   onlyDigits,
   slugify,
@@ -292,7 +293,7 @@ export const salesCheckoutRouter = router({
         brandProductId: product.id,
         affiliateUserId: who.affiliateUserId,
         amountCents,
-        commissionCents: who.affiliateUserId ? offer.commissionCents : 0,
+        commissionCents: who.affiliateUserId ? offerCommissionCents(offer, product.commissionCents) : 0,
         checkoutUrl: url,
         couponCode: who.couponCode,
       });
@@ -335,7 +336,7 @@ export const salesCheckoutRouter = router({
           quantity: z.number().int().min(1).max(100),
           priceCents: z.number().int().min(100).max(10_000_000),
           compareAtCents: z.number().int().positive().max(10_000_000).nullable(),
-          commissionCents: z.number().int().min(0).max(10_000_000),
+          commissionCents: z.number().int().min(0).max(10_000_000).nullable(),
           shippingCents: z.number().int().min(0).max(1_000_000),
           active: z.boolean(),
           sortOrder: z.number().int().min(0).max(1000),
@@ -345,7 +346,7 @@ export const salesCheckoutRouter = router({
         if (input.compareAtCents != null && input.compareAtCents <= input.priceCents) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "O preço antigo precisa ser maior que o preço da oferta." });
         }
-        if (input.commissionCents > input.priceCents) {
+        if (input.commissionCents != null && input.commissionCents > input.priceCents) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "A comissão não pode passar do preço da oferta." });
         }
         const code = slugify(input.slug || input.label);

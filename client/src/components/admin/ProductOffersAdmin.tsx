@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/trpc";
-import { checkoutPath, slugify } from "@shared/checkout";
+import { checkoutPath, offerCommissionCents, slugify } from "@shared/checkout";
 import { formatCents, parseMoneyToCents } from "@shared/salesPanel";
 import { Copy, Loader2, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -17,7 +17,7 @@ type Offer = {
   quantity: number;
   priceCents: number;
   compareAtCents: number | null;
-  commissionCents: number;
+  commissionCents: number | null;
   shippingCents: number;
   active: boolean;
   sortOrder: number;
@@ -38,11 +38,14 @@ function OfferRow({
   brandProductId,
   checkoutUrl,
   nextOrder,
+  programCommissionCents,
 }: {
   offer?: Offer;
   brandProductId: number;
   checkoutUrl?: string;
   nextOrder: number;
+  /** Comissão de 1 unidade cadastrada no Programa. */
+  programCommissionCents: number | null;
 }) {
   const utils = trpc.useUtils();
   const [label, setLabel] = useState(offer?.label ?? "");
@@ -81,11 +84,12 @@ function OfferRow({
 
   function submit() {
     const priceCents = parseMoneyToCents(price);
-    const commissionCents = parseMoneyToCents(commission || "0");
+    // vazio = segue a comissão do Programa × quantidade
+    const commissionCents = commission.trim() ? parseMoneyToCents(commission) : null;
     const shippingCents = parseMoneyToCents(shipping || "0");
     const compareAtCents = compare.trim() ? parseMoneyToCents(compare) : null;
     if (!priceCents || priceCents < 100) return toast.error("Preço inválido");
-    if (commissionCents == null) return toast.error("Comissão inválida");
+    if (commission.trim() && commissionCents == null) return toast.error("Comissão inválida");
     if (shippingCents == null) return toast.error("Frete inválido");
     if (compare.trim() && compareAtCents == null) return toast.error("Preço antigo inválido");
     save.mutate({
@@ -129,8 +133,19 @@ function OfferRow({
           <Input value={compare} inputMode="decimal" placeholder="opcional" onChange={event => setCompare(event.target.value)} />
         </label>
         <label>
-          <span className="mb-1 block text-xs text-muted-foreground">Comissão fixa (R$)</span>
-          <Input value={commission} inputMode="decimal" onChange={event => setCommission(event.target.value)} />
+          <span className="mb-1 block text-xs text-muted-foreground">Comissão (R$)</span>
+          <Input
+            value={commission}
+            inputMode="decimal"
+            placeholder={`Programa: ${money(
+              offerCommissionCents(
+                { commissionCents: null, quantity: Math.max(1, Number(quantity) || 1), priceCents: parseMoneyToCents(price) ?? 0 },
+                programCommissionCents
+              )
+            ) || "0,00"}`}
+            title="Vazio = comissão do Programa × quantidade"
+            onChange={event => setCommission(event.target.value)}
+          />
         </label>
         <label>
           <span className="mb-1 block text-xs text-muted-foreground">Frete (R$)</span>
@@ -218,7 +233,7 @@ function PageSettings({
 
 /**
  * Admin → ofertas do checkout próprio. Cada produto pode ter várias ofertas (1 unidade, kit 2...),
- * cada uma com preço, frete e comissão fixa da afiliada. A landing page e o GTM ficam por produto.
+ * cada uma com preço, frete e comissão da afiliada (vazia = Programa × quantidade). A landing page e o GTM ficam por produto.
  */
 export function ProductOffersAdmin() {
   const sales = trpc.affiliateProgram.admin.sales.useQuery();
@@ -308,6 +323,7 @@ export function ProductOffersAdmin() {
                 offer={offer}
                 brandProductId={product.id}
                 nextOrder={offer.sortOrder}
+                programCommissionCents={product.commissionCents ?? null}
                 checkoutUrl={`${origin}${checkoutPath(product.brandSlug, product.slug, offer.slug)}`}
               />
             ))}
@@ -315,6 +331,7 @@ export function ProductOffersAdmin() {
               key={`new-${product.id}-${productOffers.length}`}
               brandProductId={product.id}
               nextOrder={productOffers.length}
+              programCommissionCents={product.commissionCents ?? null}
             />
           </ul>
         </div>

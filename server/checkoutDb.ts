@@ -43,7 +43,8 @@ export type OfferInput = {
   quantity: number;
   priceCents: number;
   compareAtCents: number | null;
-  commissionCents: number;
+  /** null = segue a comissão do Programa × quantidade. */
+  commissionCents: number | null;
   shippingCents: number;
   active: boolean;
   sortOrder: number;
