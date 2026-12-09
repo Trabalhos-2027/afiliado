@@ -4,6 +4,7 @@ import {
   autoOffer,
   checkoutOffers,
   checkoutPath,
+  checkoutUrlFromProduct,
   discountedPriceCents,
   formatCep,
   formatCpf,
@@ -141,5 +142,17 @@ describe("checkout automático", () => {
       AUTO_OFFER_SLUG,
     ]);
     expect(checkoutOffers([], { priceCents: null, compareAtCents: null })).toEqual([]);
+  });
+});
+
+describe("checkoutUrlFromProduct", () => {
+  it("leva afiliada, link, utm e cupom da página do produto para o checkout", () => {
+    const from = new URLSearchParams("a=maria&l=12&utm_source=ig&outro=x");
+    expect(checkoutUrlFromProduct("beunik", "perfume-angely-60ml", from, " MARIA10 ")).toBe(
+      "/comprar/beunik/perfume-angely-60ml?a=maria&l=12&utm_source=ig&cupom=MARIA10"
+    );
+    expect(checkoutUrlFromProduct("beunik", "perfume-angely-60ml", new URLSearchParams())).toBe(
+      "/comprar/beunik/perfume-angely-60ml"
+    );
   });
 });

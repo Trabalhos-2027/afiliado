@@ -151,6 +151,19 @@ export function checkoutOffers<T extends { active: boolean }>(
   return auto ? [auto] : [];
 }
 
+/** Checkout do produto com a afiliada, o link, a origem do tráfego e o cupom digitado na página do produto. */
+export function checkoutUrlFromProduct(brandSlug: string, productSlug: string, from: URLSearchParams, coupon = "") {
+  const params = new URLSearchParams();
+  for (const key of [...AFFILIATE_PARAMS, ...ATTRIBUTION_PARAMS]) {
+    const value = from.get(key);
+    if (value) params.set(key, value);
+  }
+  const code = coupon.trim();
+  if (code) params.set("cupom", code);
+  const query = params.toString();
+  return `${checkoutPath(brandSlug, productSlug)}${query ? `?${query}` : ""}`;
+}
+
 /** Endereço da landing com a afiliada e a origem do tráfego que vieram no link /oferta. */
 export function landingRedirectUrl(landingUrl: string, from: URLSearchParams) {
   const url = new URL(landingUrl);

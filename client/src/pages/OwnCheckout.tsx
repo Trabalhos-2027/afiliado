@@ -148,6 +148,15 @@ export default function OwnCheckout() {
     }
   }, [draftKey]);
 
+  // cupom que veio da página do produto (?cupom=) já entra aplicado
+  const couponFromLink = useRef(search.get("cupom")?.trim() ?? "");
+  useEffect(() => {
+    if (couponFromLink.current.length < 4) return;
+    couponFromLink.current = "";
+    void applyCoupon();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só uma vez, ao abrir
+  }, []);
+
   const data = page.data && page.data.ready ? page.data : null;
   const offers = data?.offers ?? [];
   const offer = offers.find(item => item.slug === offerSlug) ?? offers[0];

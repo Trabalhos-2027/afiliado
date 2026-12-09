@@ -1,10 +1,10 @@
 import { ProductLanding } from "@/components/ProductLanding";
 import type { StoreHost } from "@/components/ShopFrame";
 import { trpc } from "@/lib/trpc";
+import { checkoutUrlFromProduct } from "@shared/checkout";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRoute } from "wouter";
-import { toast } from "sonner";
 
 export default function OfferLanding() {
   const [, params] = useRoute("/oferta/:brandSlug/:productSlug");
@@ -28,12 +28,6 @@ export default function OfferLanding() {
     { brandSlug, productSlug },
     { enabled: Boolean(brandSlug && productSlug) }
   );
-  const checkout = trpc.affiliateProgram.checkout.useMutation({
-    onSuccess: result => {
-      window.location.href = result.url;
-    },
-    onError: error => toast.error(error.message),
-  });
   const product = data?.product;
 
   useEffect(() => {
@@ -87,15 +81,11 @@ export default function OfferLanding() {
       backHref={backHref}
       coupon={coupon}
       onCoupon={setCoupon}
-      pending={checkout.isPending}
-      onBuy={() =>
-        checkout.mutate({
-          brandSlug,
-          productSlug,
-          affiliateUsername,
-          couponCode: coupon.trim() || undefined,
-        })
-      }
+      pending={false}
+      onBuy={() => {
+        // Comprar abre o checkout próprio, levando afiliada, link, cupom e utm da página
+        window.location.href = checkoutUrlFromProduct(brandSlug, productSlug, search, coupon);
+      }}
     />
   );
 }
