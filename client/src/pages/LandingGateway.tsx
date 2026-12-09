@@ -1,3 +1,4 @@
+import { visitAffiliate } from "@/lib/affiliateAttribution";
 import { trpc } from "@/lib/trpc";
 import { landingRedirectUrl } from "@shared/checkout";
 import { Loader2 } from "lucide-react";
@@ -28,7 +29,12 @@ export default function LandingGateway() {
     if (!landingUrl || sent.current) return;
     sent.current = true;
     const search = new URLSearchParams(window.location.search);
-    const destination = landingRedirectUrl(landingUrl, search);
+    // quem volta sem ?a= leva para a landing a afiliada guardada nos últimos 30 dias
+    const affiliate = visitAffiliate(search);
+    const forward = new URLSearchParams(search);
+    if (affiliate?.a && !forward.get("a")) forward.set("a", affiliate.a);
+    if (affiliate?.l && !forward.get("l")) forward.set("l", String(affiliate.l));
+    const destination = landingRedirectUrl(landingUrl, forward);
     const linkId = Number(search.get("l") || 0);
     const go = () => window.location.replace(destination);
     if (!linkId) {

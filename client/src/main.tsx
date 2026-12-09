@@ -7,7 +7,10 @@ import App from "./App";
 import { trpc } from "./lib/trpc";
 import { getAccessToken } from "./lib/supabase";
 import { AuthProvider } from "./_core/auth/AuthProvider";
+import { captureAffiliateFromUrl } from "./lib/affiliateAttribution";
 import "./index.css";
+
+captureAffiliateFromUrl();
 
 const queryClient = new QueryClient({
   defaultOptions: {

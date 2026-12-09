@@ -27,6 +27,7 @@ import {
   attachOrder,
   deleteOffer,
   findLink,
+  findRecentAffiliateForCustomer,
   getProductPage,
   getReceipt,
   isCheckoutMissingTable,
@@ -114,12 +115,14 @@ async function loadOffer(brandSlug: string, productSlug: string, offerSlug: stri
 }
 
 /**
- * Quem leva a comissão: o usuário do link (?a=), senão o dono do link (?l=), senão o dono do cupom.
- * Mesma ordem do checkout que já existe em /oferta.
+ * Quem leva a comissão: o usuário do link (?a=, ou o guardado no navegador por 30 dias), senão o dono do
+ * link (?l=), senão o dono do cupom, senão a afiliada do último checkout da mesma cliente (e-mail, WhatsApp
+ * ou CPF) nos últimos 30 dias.
  */
 async function resolveAffiliate(
   input: { affiliateUsername?: string; linkId?: number; couponCode?: string },
-  strictCoupon: boolean
+  strictCoupon: boolean,
+  customer?: { email?: string | null; phone?: string | null; document?: string | null }
 ) {
   let affiliateUserId = input.affiliateUsername ? await findUserIdByUsername(input.affiliateUsername) : null;
   let linkId: number | null = null;
@@ -140,6 +143,13 @@ async function resolveAffiliate(
       affiliateUserId = affiliateUserId ?? coupon.userId;
     } else if (strictCoupon) {
       throw new TRPCError({ code: "BAD_REQUEST", message: "Cupom não encontrado." });
+    }
+  }
+  if (!affiliateUserId && customer) {
+    const returning = await findRecentAffiliateForCustomer(customer);
+    if (returning) {
+      affiliateUserId = returning.affiliateUserId;
+      linkId = linkId ?? returning.linkId;
     }
   }
   return { affiliateUserId, linkId, couponCode, discountPercent };
@@ -201,7 +211,7 @@ export const salesCheckoutRouter = router({
     if (!email && !phone) return { publicId: input.publicId ?? null };
     try {
       const { product, offer } = await loadOffer(input.brandSlug, input.productSlug, input.offerSlug);
-      const who = await resolveAffiliate(input, false);
+      const who = await resolveAffiliate(input, false, { email, phone });
       const fields: CheckoutFields = {
         brandProductId: product.id,
         offerLabel: offer.label,
@@ -240,13 +250,13 @@ export const salesCheckoutRouter = router({
     }
     try {
       const { product, offer } = await loadOffer(input.brandSlug, input.productSlug, input.offerSlug);
-      const who = await resolveAffiliate(input, true);
+      const email = input.email.toLowerCase();
+      const phone = normalizePhone(input.phone);
+      const who = await resolveAffiliate(input, true, { email, phone, document: onlyDigits(input.document) });
       const amountCents = offerTotalCents(offer, who.discountPercent);
       if (amountCents < 100) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "O desconto desse cupom passa do preço da oferta." });
       }
-      const email = input.email.toLowerCase();
-      const phone = normalizePhone(input.phone);
       const customerId = await upsertCustomer({
         name: input.name,
         email,

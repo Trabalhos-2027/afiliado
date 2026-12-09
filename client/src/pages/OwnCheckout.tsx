@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loadGtm, pushEvent } from "@/lib/gtm";
+import { visitAffiliate } from "@/lib/affiliateAttribution";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import {
@@ -99,8 +100,10 @@ export default function OwnCheckout() {
   const brandSlug = params?.brandSlug ?? "";
   const productSlug = params?.productSlug ?? "";
   const search = useMemo(() => new URLSearchParams(window.location.search), []);
-  const affiliateUsername = search.get("a")?.trim() || undefined;
-  const linkId = Number(search.get("l") || 0) || undefined;
+  // afiliada do link ou, sem ela na URL, a guardada nos últimos 30 dias
+  const affiliate = useMemo(() => visitAffiliate(search), [search]);
+  const affiliateUsername = affiliate?.a ?? undefined;
+  const linkId = affiliate?.l ?? undefined;
   const utm = useMemo(() => pickAttribution(search), [search]);
   const draftKey = `cc-checkout-${brandSlug}-${productSlug}`;
 

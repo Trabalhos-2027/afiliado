@@ -150,6 +150,35 @@ export async function findLink(linkId: number) {
   return row ?? null;
 }
 
+/**
+ * Cliente que volta sem o link: procura o checkout mais recente (até 30 dias) com o mesmo e-mail,
+ * WhatsApp ou CPF que tinha afiliada. Assim o carrinho abandonado que vira compra depois conta para ela.
+ */
+export async function findRecentAffiliateForCustomer(
+  customer: { email?: string | null; phone?: string | null; document?: string | null },
+  days = 30
+) {
+  const email = customer.email?.trim().toLowerCase() || null;
+  const phone = customer.phone?.trim() || null;
+  const document = customer.document?.trim() || null;
+  if (!email && !phone && !document) return null;
+  const [row] = await rows<{ affiliateUserId: number; linkId: number | null }>(sql`
+    SELECT c."affiliateUserId", c."linkId"
+    FROM sales_checkouts c
+    LEFT JOIN sales_customers sc ON sc.id = c."customerId"
+    WHERE c."affiliateUserId" IS NOT NULL
+      AND c."updatedAt" > NOW() - make_interval(days => ${days})
+      AND (
+        (${email}::text IS NOT NULL AND lower(c."customerEmail") = ${email})
+        OR (${phone}::text IS NOT NULL AND c."customerPhone" = ${phone})
+        OR (${document}::text IS NOT NULL AND sc.document = ${document})
+      )
+    ORDER BY c."updatedAt" DESC
+    LIMIT 1
+  `);
+  return row ? { affiliateUserId: Number(row.affiliateUserId), linkId: row.linkId == null ? null : Number(row.linkId) } : null;
+}
+
 /* ---------- checkout (rascunho e pedido) ---------- */
 
 export type CheckoutFields = {
