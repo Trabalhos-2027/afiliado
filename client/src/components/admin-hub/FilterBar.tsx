@@ -1,7 +1,8 @@
 import type { Period } from "@/components/sales-panel/types";
 import { inputClass } from "@/components/sales-panel/ui";
 import { cn } from "@/lib/utils";
-import { PERIOD_PRESETS, type PeriodPreset, todayInSaoPaulo } from "@shared/salesPanel";
+import { HUB_PERIOD_PRESETS, type HubPeriodPreset } from "@shared/adminHub";
+import { todayInSaoPaulo } from "@shared/salesPanel";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -20,9 +21,9 @@ export function FilterBar({
   onProduct,
   products,
 }: {
-  preset: PeriodPreset | "custom";
+  preset: HubPeriodPreset | "custom";
   period: Period;
-  onPreset: (preset: PeriodPreset) => void;
+  onPreset: (preset: HubPeriodPreset) => void;
   onCustom: (period: Period) => void;
   productId?: number;
   onProduct?: (id: number | undefined) => void;
@@ -52,7 +53,7 @@ export function FilterBar({
   const periodLabel =
     preset === "custom"
       ? `${shortDate(period.from)} – ${shortDate(period.to)}`
-      : (PERIOD_PRESETS.find(item => item.id === preset)?.label ?? "Período");
+      : (HUB_PERIOD_PRESETS.find(item => item.id === preset)?.label ?? "Período");
   const productLabel = onProduct && productId ? products?.find(item => item.id === productId)?.label : undefined;
 
   return (
@@ -84,8 +85,8 @@ export function FilterBar({
         >
           <div>
             <p className="mb-1.5 text-xs font-medium text-muted-foreground">Período</p>
-            <div className="grid grid-cols-3 gap-1" role="group" aria-label="Período">
-              {PERIOD_PRESETS.map(item => (
+            <div className="grid grid-cols-4 gap-1" role="group" aria-label="Período">
+              {HUB_PERIOD_PRESETS.map(item => (
                 <button
                   key={item.id}
                   type="button"

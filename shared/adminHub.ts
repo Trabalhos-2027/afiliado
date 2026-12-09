@@ -2,7 +2,15 @@
  * Regras da aba Administração unificada (junta a antiga Administração com o Painel de vendas).
  * Funções puras, usadas no navegador e nos testes.
  */
-import { costPerSaleCents, type ProductCost } from "./salesPanel";
+import {
+  addDays,
+  costPerSaleCents,
+  PERIOD_PRESETS,
+  type PeriodPreset,
+  periodFromPreset,
+  type ProductCost,
+  todayInSaoPaulo,
+} from "./salesPanel";
 
 export const FOLLOWER_GOAL = 2000;
 export const FOLLOWER_MID = 1000;
@@ -163,4 +171,24 @@ export function customerSegments(list: readonly { paidOrders: number }[]): Slice
 /** "2026-12-07" → "07/12". */
 export function shortDay(isoDay: string) {
   return `${isoDay.slice(8, 10)}/${isoDay.slice(5, 7)}`;
+}
+
+/** Atalhos de período da aba Administração: os do Painel de vendas mais Hoje e Ontem. */
+export type HubPeriodPreset = "today" | "yesterday" | PeriodPreset;
+
+export const HUB_PERIOD_PRESETS: { id: HubPeriodPreset; label: string }[] = [
+  { id: "today", label: "Hoje" },
+  { id: "yesterday", label: "Ontem" },
+  ...PERIOD_PRESETS,
+];
+
+/** Datas (AAAA-MM-DD, horário de Brasília) de cada atalho de período. */
+export function hubPeriodFromPreset(preset: HubPeriodPreset, now = new Date()) {
+  const today = todayInSaoPaulo(now);
+  if (preset === "today") return { from: today, to: today };
+  if (preset === "yesterday") {
+    const yesterday = addDays(today, -1);
+    return { from: yesterday, to: yesterday };
+  }
+  return periodFromPreset(preset, now);
 }
