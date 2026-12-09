@@ -1,8 +1,8 @@
 {
   "redirects": [
-    { "source": "/:path((?!api/).*)", "destination": "https://__NOVO_DOMINIO__/:path", "permanent": true }
+    { "source": "/:path((?!api/).*)", "destination": "https://creators.cnxcomunidade.com/:path", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://__NOVO_DOMINIO__/api/:path*" }
+    { "source": "/api/:path*", "destination": "https://creators.cnxcomunidade.com/api/:path*" }
   ]
 }

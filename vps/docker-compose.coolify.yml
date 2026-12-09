@@ -1,0 +1,139 @@
+# Versão para o Coolify (o que roda na VPS). Mesmos serviços de vps/docker-compose.yml, com duas diferenças:
+#   1. As senhas são criadas pelo próprio Coolify (variáveis SERVICE_PASSWORD_*): ninguém digita nem copia senha.
+#      Para ver uma senha: Coolify → recurso → Environment Variables.
+#   2. Os caminhos são a partir da raiz do repositório (o Coolify roda o compose na raiz).
+#
+# No Coolify: Public Repository → https://github.com/Trabalhos-2027/afiliado → Build Pack "Docker Compose",
+#   Base Directory "/", Docker Compose Location "/vps/docker-compose.coolify.yml".
+#   Ligue "Preserve Repository During Deployment" (os scripts do banco são lidos do repositório).
+#   Domínios: app → https://creators.cnxcomunidade.com:3000 e pgadmin → https://banco.cnxcomunidade.com:80.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    # conexão do app com o banco criptografada (o app exige SSL)
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
+      - -c
+      - ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+    environment:
+      POSTGRES_DB: conexoes
+      POSTGRES_USER: conexoes
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      INIT_SCHEMA: ${INIT_SCHEMA:-0}
+      PANEL_DB_PASSWORD: ${SERVICE_PASSWORD_PAINEL}
+    labels:
+      conexoes.papel: banco
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./vps/db:/schema:ro
+      - ./vps/db/initdb.sh:/docker-entrypoint-initdb.d/10_init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conexoes -d conexoes"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  app:
+    build:
+      context: .
+      dockerfile: vps/Dockerfile
+      args:
+        VITE_AUTH_PROVIDER: local
+        VITE_SUPABASE_URL: ${APP_URL:-https://creators.cnxcomunidade.com}
+        # chave pública (vai no site), não é segredo
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-eyJyb2xlIjoiYW5vbiIsImlzcyI6ImNyZWF0b3JzLmNueGNvbXVuaWRhZGUuY29tIn0}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_PROVIDER: local
+      APP_URL: ${APP_URL:-https://creators.cnxcomunidade.com}
+      # login e arquivos respondem no próprio domínio (server/vps/localSupabase.ts)
+      SUPABASE_URL: ${APP_URL:-https://creators.cnxcomunidade.com}
+      VITE_SUPABASE_URL: ${APP_URL:-https://creators.cnxcomunidade.com}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_PASSWORD_64_SERVICEROLE}
+      DATABASE_URL: postgres://conexoes:${SERVICE_PASSWORD_POSTGRES}@db:5432/conexoes
+      UPLOADS_DIR: /data/uploads
+      # mesmos valores que estão hoje na Vercel (preencher no Coolify)
+      OWNER_OPEN_ID: ${OWNER_OPEN_ID:-}
+      SALES_PANEL_ADMINS: ${SALES_PANEL_ADMINS:-}
+      INFINITEPAY_HANDLE: ${INFINITEPAY_HANDLE:-}
+      INFINITEPAY_API_KEY: ${INFINITEPAY_API_KEY:-}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    labels:
+      conexoes.papel: app
+    # o servidor chama o próprio domínio (login/arquivos): resolve direto para esta máquina
+    extra_hosts:
+      - "${APP_DOMAIN:-creators.cnxcomunidade.com}:host-gateway"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGSSLMODE: require
+      PGUSER: conexoes
+      PGPASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      PGDATABASE: conexoes
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: America/Sao_Paulo
+    labels:
+      conexoes.papel: backup
+    volumes:
+      - backups:/backups
+      - uploads:/data/uploads:ro
+      - ./vps/scripts/backup-loop.sh:/backup-loop.sh:ro
+    entrypoint: ["sh", "/backup-loop.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    restart: unless-stopped
+    environment:
+      # login do painel do banco; a senha fica no Coolify (SERVICE_PASSWORD_PGADMIN)
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-painel@cnxcomunidade.com}
+      PGADMIN_DEFAULT_PASSWORD: ${SERVICE_PASSWORD_PGADMIN}
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+      PGADMIN_CONFIG_UPGRADE_CHECK_ENABLED: "False"
+    labels:
+      conexoes.papel: painel-banco
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+      - ./vps/pgadmin-servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      - db
+    logging: *logging
+
+volumes:
+  db-data:
+  uploads:
+  backups:
+  pgadmin:

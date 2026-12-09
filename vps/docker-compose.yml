@@ -3,7 +3,7 @@
 # Com Coolify (recomendado): novo recurso → Docker Compose → repositório, arquivo vps/docker-compose.yml.
 #   O Coolify cuida do domínio e do HTTPS; as variáveis vêm de vps/.env.example.
 # Sem painel:
-#   sh vps/scripts/gerar-segredos.sh https://seu-dominio.com.br
+#   sh vps/scripts/gerar-segredos.sh https://creators.cnxcomunidade.com banco.cnxcomunidade.com
 #   docker compose -f vps/docker-compose.yml -f vps/docker-compose.caddy.yml --env-file vps/.env up -d --build
 #
 # O banco nunca fica exposto na internet. Site e pgAdmin só escutam em 127.0.0.1
