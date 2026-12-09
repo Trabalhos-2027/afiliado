@@ -3,6 +3,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loadGtm, pushEvent } from "@/lib/gtm";
 import { visitAffiliate } from "@/lib/affiliateAttribution";
+import { useTrackStore } from "@/hooks/useStoreTracking";
+import { flushStoreEvents, trackStore } from "@/lib/storeTracking";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import {
@@ -167,6 +169,7 @@ export default function OwnCheckout() {
   useEffect(() => {
     if (data?.gtmId) loadGtm(data.gtmId);
   }, [data?.gtmId]);
+  useTrackStore("checkout_view", data?.product?.id, Boolean(data?.product));
 
   const errors = validate(form);
   const discount = coupon?.discountPercent ?? 0;
@@ -175,6 +178,7 @@ export default function OwnCheckout() {
 
   function set<K extends keyof Form>(key: K, value: string) {
     setForm(current => ({ ...current, [key]: value }));
+    trackStore("checkout_typing", data?.product?.id);
   }
 
   function target() {
@@ -271,6 +275,8 @@ export default function OwnCheckout() {
         items: [{ item_id: offer.slug, item_name: offer.label, item_brand: data?.product?.brandName, price: subtotal / 100, quantity: 1 }],
       },
     });
+    trackStore("checkout_submit", data?.product?.id);
+    flushStoreEvents();
     start.mutate({
       ...target(),
       publicId: publicId.current,

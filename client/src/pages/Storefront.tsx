@@ -1,5 +1,6 @@
 import { ProductSaleMeta } from "@/components/ProductSaleMeta";
 import { ShopFrame, type StoreHost } from "@/components/ShopFrame";
+import { useStoreImpressions, useTrackStore } from "@/hooks/useStoreTracking";
 import { trpc } from "@/lib/trpc";
 import { Loader2, Search } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
@@ -57,6 +58,9 @@ export default function Storefront() {
     if (sort === "maior") return [...filtered].sort((a, b) => (b.priceCents ?? 0) - (a.priceCents ?? 0));
     return filtered;
   }, [products, query, brand, sort]);
+
+  useTrackStore("store_view");
+  useStoreImpressions(visible);
 
   const search = new URLSearchParams();
   if (affiliate) search.set("a", affiliate);

@@ -1,4 +1,5 @@
 import { visitAffiliate } from "@/lib/affiliateAttribution";
+import { flushStoreEvents, trackStore } from "@/lib/storeTracking";
 import { trpc } from "@/lib/trpc";
 import { landingRedirectUrl } from "@shared/checkout";
 import { Loader2 } from "lucide-react";
@@ -28,6 +29,8 @@ export default function LandingGateway() {
   useEffect(() => {
     if (!landingUrl || sent.current) return;
     sent.current = true;
+    trackStore("product_view", page.data?.product?.id);
+    flushStoreEvents();
     const search = new URLSearchParams(window.location.search);
     // quem volta sem ?a= leva para a landing a afiliada guardada nos últimos 30 dias
     const affiliate = visitAffiliate(search);

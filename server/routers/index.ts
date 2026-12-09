@@ -39,6 +39,7 @@ import { affiliateProgramRouter } from "./affiliateProgram";
 import { salesPanelRouter } from "./salesPanel";
 import { salesCheckoutRouter } from "./salesCheckout";
 import { adminHubRouter } from "./adminHub";
+import { storeFunnelRouter } from "./storeFunnel";
 
 export const appRouter = router({
   system: systemRouter,
@@ -225,6 +226,7 @@ export const appRouter = router({
   salesPanel: salesPanelRouter,
   salesCheckout: salesCheckoutRouter,
   adminHub: adminHubRouter,
+  storeFunnel: storeFunnelRouter,
 
   users: router({
     search: protectedProcedure
