@@ -1,5 +1,5 @@
 import { useAdminAccess } from "@/hooks/useAdminAccess";
-import { SalesPanelNavLink } from "@/components/SalesPanelNavLink";
+import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import {
   Award,
@@ -179,6 +179,8 @@ function NavSectionBlock({
 export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
   const [location] = useLocation();
   const { isStaff } = useAdminAccess();
+  const salesAccess = trpc.salesPanel.access.useQuery(undefined, { retry: false, staleTime: 60_000 });
+  const showAdmin = isStaff || salesAccess.data?.allowed === true;
 
   return (
     <nav className={cn("flex flex-col", className)} aria-label="Navegação principal">
@@ -192,9 +194,7 @@ export function SidebarNav({ onNavigate, className }: SidebarNavProps) {
         <NavSectionBlock key={section.title} section={section} location={location} onNavigate={onNavigate} />
       ))}
 
-      <SalesPanelNavLink location={location} onNavigate={onNavigate} />
-
-      {isStaff && (
+      {showAdmin && (
         <div className="mt-2 px-1">
           <Link href="/admin">
             <a

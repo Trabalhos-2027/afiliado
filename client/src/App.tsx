@@ -37,7 +37,7 @@ import PunishmentGuide from "./pages/PunishmentGuide";
 import OpenGroup from "./pages/OpenGroup";
 import Campaigns from "./pages/Campaigns";
 import CampaignDetail from "./pages/CampaignDetail";
-import Admin from "./pages/Admin";
+import AdminHub from "./pages/AdminHub";
 import Brands from "./pages/Brands";
 import BrandDetail from "./pages/BrandDetail";
 import ProductDetail from "./pages/ProductDetail";
@@ -51,7 +51,6 @@ import AffiliateLinks from "./pages/AffiliateLinks";
 import Storefront from "./pages/Storefront";
 import OfferLanding from "./pages/OfferLanding";
 import OfferReturn from "./pages/OfferReturn";
-import SalesPanel from "./pages/SalesPanel";
 import OwnCheckout from "./pages/OwnCheckout";
 import OwnCheckoutReturn from "./pages/OwnCheckoutReturn";
 import LandingGateway from "./pages/LandingGateway";
@@ -117,8 +116,7 @@ const PunishmentGuidePage = withProtected(PunishmentGuide);
 const OpenGroupPage = withProtected(OpenGroup);
 const CampaignsPage = withProtected(Campaigns);
 const CampaignDetailPage = withProtected(CampaignDetail);
-const AdminPage = withProtected(Admin);
-const SalesPanelPage = withProtected(SalesPanel);
+const AdminHubPage = withProtected(AdminHub);
 const LearnPage = withProtected(Learn);
 const AffiliatePointsPage = withProtected(AffiliatePoints);
 const AffiliateLivesPage = withProtected(AffiliateLives);
@@ -173,8 +171,8 @@ function Router() {
       <Route path={"/shop/browse"} component={ShopPage} />
       <Route path={"/community/feed"} component={CommunityPage} />
       <Route path={"/analytics/overview"} component={AnalyticsPage} />
-      <Route path={"/admin"} component={AdminPage} />
-      <Route path={"/painel-vendas"} component={SalesPanelPage} />
+      <Route path={"/admin"} component={AdminHubPage} />
+      <Route path={"/painel-vendas"}>{() => <Redirect to="/admin" />}</Route>
       <Route path={"/checkout"} component={CheckoutPage} />
       <Route path={"/campanhas/:slug"} component={CampaignDetailPage} />
       <Route path={"/campanhas"} component={CampaignsPage} />

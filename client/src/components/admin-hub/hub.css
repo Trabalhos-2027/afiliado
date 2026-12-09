@@ -1,0 +1,25 @@
+/* Cores dos gráficos da aba Administração. Ordem fixa, testada para daltonismo (claro e escuro). */
+:root {
+  --hub-c1: #257de0;
+  --hub-c2: #f47230;
+  --hub-c3: #00b894;
+  --hub-c4: #f2a600;
+  --hub-neutral: #a1a1aa;
+  --hub-good: #0aac23;
+  --hub-warn: #fbb315;
+  --hub-bad: #dc3c3d;
+  --hub-o1: #84b9f3;
+  --hub-o2: #257de0;
+  --hub-o3: #0f4a96;
+}
+
+.dark {
+  --hub-c1: #338ced;
+  --hub-c2: #e76624;
+  --hub-c3: #00a888;
+  --hub-c4: #d28e05;
+  --hub-neutral: #71717a;
+  --hub-o1: #1757ac;
+  --hub-o2: #338ced;
+  --hub-o3: #9dc8f7;
+}
