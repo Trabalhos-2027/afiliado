@@ -18,11 +18,11 @@ case "$URI" in
   *) echo "Isso não parece a URI do banco (ela começa com postgresql://). Nada foi gravado."; exit 1 ;;
 esac
 case "$URI" in
-  *YOUR-PASSWORD*|*SUA-SENHA*) echo "Troque [YOUR-PASSWORD] pela senha do banco antes de colar. Nada foi gravado."; exit 1 ;;
+  *YOUR-*PASSWORD*|*SUA-SENHA*) echo "Troque [YOUR-DATABASE-PASSWORD] pela senha do banco antes de colar. Nada foi gravado."; exit 1 ;;
 esac
 
-# o pg_dump precisa do modo sessão: porta 5432 do pooler
-URI="$(printf '%s' "$URI" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#')"
+# o pg_dump precisa do modo sessão: porta 5432 do pooler; tira opções da Vercel (ex.: ?pgbouncer=true) e exige SSL
+URI="$(printf '%s' "$URI" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#; s#\?.*$##')?sslmode=require"
 
 # código do projeto: usuário postgres.<código> (pooler) ou host db.<código>.supabase.co
 REF="$(printf '%s' "$URI" | sed -nE 's#^postgres(ql)?://postgres\.([a-z0-9]+):.*#\2#p')"
