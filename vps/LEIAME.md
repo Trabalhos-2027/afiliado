@@ -1,6 +1,12 @@
 # Conexões Creators na VPS (sem Supabase e sem Vercel)
 
-Tudo nesta pasta está pronto e testado. Nada muda em produção até a migração.
+Tudo nesta pasta está pronto e testado.
+
+**Situação (10/12/2026): migração feita.** O site oficial é `https://creators.cnxcomunidade.com`, na VPS.
+- A Vercel só redireciona: Root Directory `vps/vercel-redirecionar`, redirecionamento temporário (307). Para voltar atrás: Root Directory vazio e redeploy.
+- A Supabase continua intacta, sem uso. A última cópia dela está na VPS em `vps/migracao/20261210-010048`.
+- Ainda vazio no Coolify: `TIKTOK_*`, `META_*` (o botão "conectar TikTok/Instagram" fica desligado; ninguém tinha conectado) e `INFINITEPAY_API_KEY` (opcional: o pagamento funciona só com `INFINITEPAY_HANDLE`).
+- A `DATABASE_URL` da Vercel é secreta (não dá para ver). Para copiar da Supabase sem a senha do banco, foi usado um usuário temporário só de leitura (`pg_read_all_data` + `bypassrls`), criado e apagado no editor SQL.
 O teste automático roda no GitHub a cada PR: `.github/workflows/vps-stack.yml`. Ele faz uma instalação nova e depois uma migração inteira a partir de uma "Supabase de mentira".
 
 ## Como fica
