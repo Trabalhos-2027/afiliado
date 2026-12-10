@@ -24,8 +24,8 @@ esac
 # o pg_dump precisa do modo sessão: porta 5432 do pooler; tira opções da Vercel (ex.: ?pgbouncer=true) e exige SSL
 URI="$(printf '%s' "$URI" | sed -E 's#(pooler\.supabase\.com):6543#\1:5432#; s#\?.*$##')?sslmode=require"
 
-# código do projeto: usuário postgres.<código> (pooler) ou host db.<código>.supabase.co
-REF="$(printf '%s' "$URI" | sed -nE 's#^postgres(ql)?://postgres\.([a-z0-9]+):.*#\2#p')"
+# código do projeto: usuário <papel>.<código> no pooler (postgres.xxx ou migracao_vps.xxx) ou host db.<código>.supabase.co
+REF="$(printf '%s' "$URI" | sed -nE 's#^postgres(ql)?://[a-z_]+\.([a-z0-9]+):.*#\2#p')"
 [ -n "$REF" ] || REF="$(printf '%s' "$URI" | sed -nE 's#.*@db\.([a-z0-9]+)\.supabase\.co.*#\1#p')"
 [ -n "$REF" ] || { echo "Não achei o código do projeto na URI. Nada foi gravado."; exit 1; }
 
