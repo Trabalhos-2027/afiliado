@@ -17,6 +17,8 @@ import { BackButton } from "@/components/BackButton";
 import { TRPCClientError } from "@trpc/client";
 import { toast } from "sonner";
 import { PreferencesFields } from "@/components/PreferencesFields";
+import { ReferrerPicker } from "@/components/ReferrerPicker";
+import { PasswordInput } from "@/components/PasswordInput";
 import type { InterestKey } from "@shared/brands";
 
 export default function Register() {
@@ -190,14 +192,14 @@ export default function Register() {
           {/* Acesso */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="referrer">Usuário de quem te indicou *</Label>
-              <Input
+              <Label htmlFor="referrer">Quem te indicou *</Label>
+              <ReferrerPicker
                 id="referrer"
                 required
                 value={form.referredByUsername}
-                onChange={e => update("referredByUsername", e.target.value)}
-                placeholder="usuario.da.pessoa"
+                onChange={v => update("referredByUsername", v)}
               />
+              <p className="text-xs text-muted-foreground">Digite o nome ou o usuário e escolha na lista.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">E-mail *</Label>
@@ -233,11 +235,11 @@ export default function Register() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Senha *</Label>
-              <Input id="password" type="password" required minLength={6} value={form.password} onChange={e => update("password", e.target.value)} />
+              <PasswordInput id="password" required minLength={6} value={form.password} onChange={e => update("password", e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm">Confirmar senha *</Label>
-              <Input id="confirm" type="password" required value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} />
+              <PasswordInput id="confirm" required value={form.confirmPassword} onChange={e => update("confirmPassword", e.target.value)} />
             </div>
           </div>
 

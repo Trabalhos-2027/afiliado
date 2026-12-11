@@ -40,6 +40,7 @@ import { salesPanelRouter } from "./salesPanel";
 import { salesCheckoutRouter } from "./salesCheckout";
 import { adminHubRouter } from "./adminHub";
 import { storeFunnelRouter } from "./storeFunnel";
+import { referrerSearchRouter } from "./referrerSearch";
 
 export const appRouter = router({
   system: systemRouter,
@@ -227,6 +228,7 @@ export const appRouter = router({
   salesCheckout: salesCheckoutRouter,
   adminHub: adminHubRouter,
   storeFunnel: storeFunnelRouter,
+  referrers: referrerSearchRouter,
 
   users: router({
     search: protectedProcedure
