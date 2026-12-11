@@ -1,6 +1,7 @@
 import { FilterBar } from "@/components/admin-hub/FilterBar";
 import { CommunitySection, ContentSection, UsersSection } from "@/components/admin-hub/PlatformSections";
 import { AffiliatesSection, OverviewSection, ProductsSection, SalesSection, type SectionProps } from "@/components/admin-hub/SalesSections";
+import { TrackingSection } from "@/components/admin-hub/TrackingAdmin";
 import type { Period } from "@/components/sales-panel/types";
 import { ErrorState } from "@/components/sales-panel/ui";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import {
   AlertTriangle,
   BarChart3,
   BookOpen,
+  LineChart,
   Loader2,
   MessagesSquare,
   Package,
@@ -43,6 +45,7 @@ const ICONS: Record<HubSection, typeof BarChart3> = {
   conteudo: BookOpen,
   comunidade: MessagesSquare,
   usuarios: UserCog,
+  rastreamento: LineChart,
 };
 
 const SECTIONS: Record<HubSection, ComponentType<SectionProps>> = {
@@ -53,6 +56,7 @@ const SECTIONS: Record<HubSection, ComponentType<SectionProps>> = {
   conteudo: ContentSection,
   comunidade: CommunitySection,
   usuarios: UsersSection,
+  rastreamento: TrackingSection,
 };
 
 /** Aba Administração: junta a antiga Administração com o Painel de vendas. */

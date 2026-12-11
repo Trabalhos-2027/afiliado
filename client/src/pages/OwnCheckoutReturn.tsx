@@ -1,4 +1,5 @@
 import { loadGtm, pushEventOnce } from "@/lib/gtm";
+import { applyTracking, trackPurchase } from "@/lib/tracking";
 import { trpc } from "@/lib/trpc";
 import { formatCents } from "@shared/salesPanel";
 import { CheckCircle2, Clock, Loader2 } from "lucide-react";
@@ -15,6 +16,7 @@ export default function OwnCheckoutReturn() {
   const transactionNsu = params.get("transaction_nsu") ?? "";
   const slug = params.get("slug") ?? "";
   const confirm = trpc.affiliateProgram.confirmReturn.useMutation();
+  const tracking = trpc.tracking.settings.useQuery(undefined, { retry: false });
   const [started, setStarted] = useState(false);
   const canConfirm = Boolean(orderNsu && transactionNsu && slug);
   const receipt = trpc.salesCheckout.receipt.useQuery(
@@ -56,7 +58,20 @@ export default function OwnCheckoutReturn() {
         ],
       },
     });
-  }, [data, paid]);
+    // Conversão nos pixels configurados direto no admin (fora do GTM).
+    if (tracking.data) {
+      applyTracking(tracking.data);
+      try {
+        const flag = `cc_px_${data.orderNsu}`;
+        if (!localStorage.getItem(flag)) {
+          localStorage.setItem(flag, "1");
+          trackPurchase(tracking.data, { value, currency: "BRL", transactionId: data.orderNsu });
+        }
+      } catch {
+        trackPurchase(tracking.data, { value, currency: "BRL", transactionId: data.orderNsu });
+      }
+    }
+  }, [data, paid, tracking.data]);
 
   const loading = (canConfirm && confirm.isPending) || receipt.isLoading;
   const name = data?.firstName;

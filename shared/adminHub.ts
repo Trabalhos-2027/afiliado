@@ -18,7 +18,7 @@ export const FOLLOWER_MID = 1000;
 export const WEEKLY_KINDS = ["signups", "missions"] as const;
 export type WeeklyKind = (typeof WEEKLY_KINDS)[number];
 
-export const HUB_SECTIONS = ["geral", "vendas", "afiliados", "produtos", "conteudo", "comunidade", "usuarios"] as const;
+export const HUB_SECTIONS = ["geral", "vendas", "afiliados", "produtos", "conteudo", "comunidade", "usuarios", "rastreamento"] as const;
 export type HubSection = (typeof HUB_SECTIONS)[number];
 
 export const HUB_SECTION_LABELS: Record<HubSection, string> = {
@@ -29,6 +29,7 @@ export const HUB_SECTION_LABELS: Record<HubSection, string> = {
   conteudo: "Campanhas e aprendizado",
   comunidade: "Comunidade",
   usuarios: "Usuários e permissões",
+  rastreamento: "Rastreamento",
 };
 
 /** Seções que usam o filtro de período. */
@@ -83,6 +84,7 @@ export function visibleSections(a: HubAccess): HubSection[] {
     conteudo: p.campaigns || p.learning || p.platform,
     comunidade: p.platform || p.moderation,
     usuarios: p.users,
+    rastreamento: a.seeAll,
   };
   return HUB_SECTIONS.filter(section => show[section]);
 }
