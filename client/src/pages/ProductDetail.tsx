@@ -2,7 +2,8 @@ import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { OFFER_CHANNEL_LABELS, isHttpUrl, type OfferChannel } from "@shared/brands";
-import { ExternalLink, FileText, Loader2, Package } from "lucide-react";
+import { formatCents } from "@shared/salesPanel";
+import { ExternalLink, FileText, Loader2, Package, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link, useRoute } from "wouter";
 
@@ -21,6 +22,11 @@ export default function ProductDetail() {
   const brandSlug = params?.slug ?? "";
   const productSlug = params?.productSlug ?? "";
   const { data, isLoading, isError } = trpc.brands.getProduct.useQuery(
+    { brandSlug, productSlug },
+    { enabled: !!brandSlug && !!productSlug, retry: false }
+  );
+  // Venda interna (checkout da loja): se o produto tem oferta publicada, mostramos o botão Comprar.
+  const checkout = trpc.salesCheckout.page.useQuery(
     { brandSlug, productSlug },
     { enabled: !!brandSlug && !!productSlug, retry: false }
   );
@@ -49,6 +55,13 @@ export default function ProductDetail() {
   const images = product.imageUrls;
   const materials = product.referenceMaterials.filter(m => isHttpUrl(m.url));
   const offers = product.offers.filter(o => isHttpUrl(o.url));
+
+  // Botão Comprar: só quando há oferta de venda publicada para o produto.
+  const saleOffers = checkout.data?.ready ? checkout.data.offers : [];
+  const canBuy = saleOffers.length > 0;
+  const fromPriceCents = canBuy ? Math.min(...saleOffers.map(o => o.priceCents)) : null;
+  const buySearch = typeof window !== "undefined" ? window.location.search : "";
+  const buyHref = `/oferta/${brand.slug}/${product.slug}${buySearch}`;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -100,6 +113,26 @@ export default function ProductDetail() {
           </div>
           {product.description && <p className="text-muted-foreground whitespace-pre-line">{product.description}</p>}
 
+          {canBuy && (
+            <div className="space-y-1">
+              {fromPriceCents != null && (
+                <p className="text-sm text-muted-foreground">
+                  a partir de <span className="text-lg font-bold text-foreground">{formatCents(fromPriceCents)}</span>
+                </p>
+              )}
+              <Link href={buyHref}>
+                <a
+                  className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:opacity-90"
+                  style={{ backgroundColor: brand.accentColor ?? "#0f172a" }}
+                >
+                  <ShoppingBag className="h-5 w-5" />
+                  Comprar
+                </a>
+              </Link>
+            </div>
+          )}
+
+          {(offers.length > 0 || !canBuy) && (
           <Card className="p-4 space-y-2">
             <h2 className="text-base font-semibold">Onde comprar</h2>
             {offers.length === 0 ? (
@@ -137,6 +170,7 @@ export default function ProductDetail() {
               </>
             )}
           </Card>
+          )}
         </div>
       </div>
 
