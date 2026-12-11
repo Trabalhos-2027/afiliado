@@ -9,7 +9,6 @@ import { getSupabaseConfigError, getSupabaseHost, supabase } from "@/lib/supabas
 import { trpc } from "@/lib/trpc";
 import { Link, useLocation } from "wouter";
 import { AppLogo } from "@/components/AppLogo";
-import { BackButton } from "@/components/BackButton";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -52,9 +51,6 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/30 p-4">
-      <div className="w-full max-w-md mx-auto pt-2">
-        <BackButton fallback="/" />
-      </div>
       <div className="flex-1 flex items-center justify-center">
       <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-lg">
         <div className="text-center space-y-3">

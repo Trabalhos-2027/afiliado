@@ -1,14 +1,15 @@
 import { AppLogo } from "@/components/AppLogo";
-import { BackButton } from "@/components/BackButton";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SidebarNav } from "@/components/SidebarNav";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { getLoginUrl } from "@/lib/supabase";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, PanelLeft, PanelLeftClose, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
+
+const SIDEBAR_KEY = "cc_sidebar_open";
 
 function SidebarFooter({
   name,
@@ -81,6 +82,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { loading, user, isAuthenticated, logout } = useAuth();
   const [location, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Menu do computador recolhido/expandido, lembrado entre visitas.
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(SIDEBAR_KEY);
+    if (saved !== null) setSidebarOpen(saved === "1");
+  }, []);
+
+  function toggleSidebar() {
+    setSidebarOpen(prev => {
+      localStorage.setItem(SIDEBAR_KEY, prev ? "0" : "1");
+      return !prev;
+    });
+  }
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -125,9 +140,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden md:flex w-72 flex-col border-r border-border bg-card/50 shrink-0">
-        <div className="px-4 py-5 shrink-0">
+      <aside
+        className={`${sidebarOpen ? "md:flex" : "md:hidden"} hidden w-72 flex-col border-r border-border bg-card/50 shrink-0`}
+      >
+        <div className="px-4 py-5 shrink-0 flex items-center justify-between gap-2">
           <AppLogo background="light" height={54} />
+          <Button variant="ghost" size="icon" aria-label="Recolher menu" onClick={toggleSidebar}>
+            <PanelLeftClose className="h-5 w-5" />
+          </Button>
         </div>
         <div className="flex-1 overflow-y-auto px-3 pb-4">
           <SidebarNav />
@@ -181,6 +201,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             <Menu className="h-5 w-5" />
           </Button>
+          {!sidebarOpen && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden md:inline-flex shrink-0"
+              aria-label="Abrir menu"
+              onClick={toggleSidebar}
+            >
+              <PanelLeft className="h-5 w-5" />
+            </Button>
+          )}
           <div className="md:hidden min-w-0 flex-1">
             <AppLogo background="light" href={null} height={44} className="max-h-11 w-auto max-w-full" />
           </div>
@@ -191,7 +222,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </Button>
         </header>
         <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
-          {!location.startsWith("/admin") && <BackButton fallback="/dashboard" className="mb-4" />}
           <EntryConsent>{children}</EntryConsent>
         </main>
       </div>

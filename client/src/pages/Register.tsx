@@ -13,7 +13,6 @@ import { trpc } from "@/lib/trpc";
 import { Link, useLocation } from "wouter";
 import { AppLogo } from "@/components/AppLogo";
 import { Loader2, User } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
 import { TRPCClientError } from "@trpc/client";
 import { toast } from "sonner";
 import { PreferencesFields } from "@/components/PreferencesFields";
@@ -160,7 +159,6 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <BackButton fallback="/" className="mb-4" />
       <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-lg space-y-6">
         <div className="text-center space-y-3">
           <div className="flex justify-center">
