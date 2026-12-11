@@ -1,9 +1,8 @@
-import { ProductSaleMeta } from "@/components/ProductSaleMeta";
 import { UserAvatar } from "@/components/UserAvatar";
 import type { StoreHost } from "@/components/ShopFrame";
 import { storeTitle } from "@/components/ShopFrame";
 import { readableTextColor } from "@shared/brands";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, CreditCard, Loader2, ShieldCheck, Star } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 
@@ -135,8 +134,20 @@ export function ProductLanding({
               <p className="mb-1 text-lg text-neutral-400 line-through">{formatBrl(product.compareAtCents)}</p>
             ) : null}
           </div>
-          <div className="mt-2">
-            <ProductSaleMeta soldCount={product.soldCount} />
+          {product.priceCents ? (
+            <p className="mt-1 text-sm font-medium text-emerald-600">
+              em até 12x de {formatBrl(Math.round(price / 12))} no cartão
+            </p>
+          ) : null}
+          <div className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
+            <span className="flex items-center" aria-label="Sem avaliações">
+              {[0, 1, 2, 3, 4].map(i => (
+                <Star key={i} className="h-3.5 w-3.5 text-neutral-300" aria-hidden />
+              ))}
+            </span>
+            <span>Sem avaliações</span>
+            <span aria-hidden>·</span>
+            <span>{product.soldCount} vendido(s)</span>
           </div>
           <button
             type="button"
@@ -145,7 +156,7 @@ export function ProductLanding({
             className="mt-6 flex h-14 w-full items-center justify-center rounded-full text-base font-semibold disabled:opacity-60"
             style={{ backgroundColor: accent, color: ink }}
           >
-            {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Comprar"}
+            {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Comprar agora"}
           </button>
           <input
             value={coupon}
@@ -154,6 +165,14 @@ export function ProductLanding({
             className="mt-3 h-12 w-full rounded-full border border-neutral-200 px-4 text-sm outline-none focus:border-neutral-900"
             onChange={event => onCoupon(event.target.value.toUpperCase())}
           />
+          <div className="mt-5 space-y-2 text-sm text-neutral-600">
+            <p className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-neutral-500" aria-hidden /> Pix ou cartão em até 12x
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden /> Compra segura — pagamento protegido
+            </p>
+          </div>
         </div>
       </div>
 
@@ -238,7 +257,7 @@ export function ProductLanding({
             className="ml-auto h-11 shrink-0 rounded-full px-5 text-sm font-semibold disabled:opacity-60"
             style={{ backgroundColor: accent, color: ink }}
           >
-            {pending ? "..." : "Comprar"}
+            {pending ? "..." : "Comprar agora"}
           </button>
         </div>
       </div>
