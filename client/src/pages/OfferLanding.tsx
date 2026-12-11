@@ -29,6 +29,11 @@ export default function OfferLanding() {
     { brandSlug, productSlug },
     { enabled: Boolean(brandSlug && productSlug) }
   );
+  // Frete (fixo por oferta) para o cálculo por CEP na página.
+  const checkout = trpc.salesCheckout.page.useQuery(
+    { brandSlug, productSlug },
+    { enabled: Boolean(brandSlug && productSlug), retry: false }
+  );
   const product = data?.product;
   useTrackStore("product_view", product?.id, Boolean(product));
 
@@ -84,6 +89,11 @@ export default function OfferLanding() {
       coupon={coupon}
       onCoupon={setCoupon}
       pending={false}
+      shippingCents={
+        checkout.isLoading
+          ? undefined
+          : (checkout.data?.ready ? checkout.data.offers : []).slice().sort((a, b) => a.priceCents - b.priceCents)[0]?.shippingCents ?? null
+      }
       onBuy={() => {
         // Comprar abre o checkout próprio, levando afiliada, link, cupom e utm da página
         window.location.href = checkoutUrlFromProduct(brandSlug, productSlug, search, coupon);

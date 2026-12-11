@@ -32,6 +32,11 @@ export default function ProductDetail() {
     { brandSlug, productSlug },
     { enabled: !!brandSlug && !!productSlug, retry: false }
   );
+  // Ofertas do checkout: usamos para pegar o frete (fixo por oferta) e mostrar no cálculo por CEP.
+  const checkout = trpc.salesCheckout.page.useQuery(
+    { brandSlug, productSlug },
+    { enabled: !!brandSlug && !!productSlug, retry: false }
+  );
   const [selected, setSelected] = useState(0);
   const [coupon, setCoupon] = useState("");
 
@@ -46,6 +51,9 @@ export default function ProductDetail() {
   // Produto à venda: página de compra que vai direto ao checkout (leva cupom e afiliada pela URL).
   const saleProduct = sale.data?.ready ? sale.data.product : null;
   if (saleProduct && saleProduct.priceCents) {
+    const saleOffers = checkout.data?.ready ? checkout.data.offers : [];
+    const cheapestOffer = saleOffers.slice().sort((a, b) => a.priceCents - b.priceCents)[0];
+    const shippingCents = checkout.isLoading ? undefined : cheapestOffer ? cheapestOffer.shippingCents : null;
     return (
       <ProductLanding
         product={saleProduct}
@@ -54,6 +62,7 @@ export default function ProductDetail() {
         coupon={coupon}
         onCoupon={setCoupon}
         pending={false}
+        shippingCents={shippingCents}
         onBuy={() => {
           const from = new URLSearchParams(window.location.search);
           window.location.href = checkoutUrlFromProduct(brandSlug, productSlug, from, coupon);

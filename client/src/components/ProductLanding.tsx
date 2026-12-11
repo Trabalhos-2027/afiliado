@@ -1,3 +1,4 @@
+import { FreightCalculator } from "@/components/FreightCalculator";
 import { UserAvatar } from "@/components/UserAvatar";
 import type { StoreHost } from "@/components/ShopFrame";
 import { storeTitle } from "@/components/ShopFrame";
@@ -64,6 +65,7 @@ export function ProductLanding({
   onCoupon,
   pending,
   onBuy,
+  shippingCents,
 }: {
   product: {
     name: string;
@@ -86,6 +88,7 @@ export function ProductLanding({
   onCoupon: (value: string) => void;
   pending: boolean;
   onBuy: () => void;
+  shippingCents?: number | null;
 }) {
   const accent = product.accentColor && /^#[0-9a-fA-F]{6}$/.test(product.accentColor) ? product.accentColor : "#1c1917";
   const ink = readableTextColor(accent);
@@ -173,6 +176,7 @@ export function ProductLanding({
               <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden /> Compra segura — pagamento protegido
             </p>
           </div>
+          {shippingCents !== undefined ? <FreightCalculator shippingCents={shippingCents} /> : null}
         </div>
       </div>
 
