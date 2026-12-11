@@ -68,3 +68,83 @@ export function cleanTracking(input: Partial<Record<keyof TrackingConfig, string
 export function hasAnyTracking(config: TrackingConfig): boolean {
   return TRACKING_FIELDS.some(field => Boolean(config[field]));
 }
+
+/* ===================================================================== */
+/* Rastreamento pelo servidor (Conversions API) — tokens secretos.        */
+/* Esses valores NUNCA são enviados ao navegador: ficam só no servidor.   */
+/* ===================================================================== */
+
+export type TrackingSecrets = {
+  /** Meta Conversions API — token de acesso (usuário do sistema) */
+  metaAccessToken: string | null;
+  /** Meta — código de evento de teste (opcional, ex.: TEST12345) */
+  metaTestEventCode: string | null;
+  /** TikTok Events API — token de acesso */
+  tiktokAccessToken: string | null;
+  /** Google Analytics 4 — segredo da Measurement Protocol */
+  ga4ApiSecret: string | null;
+};
+
+export const TRACKING_SECRET_FIELDS: (keyof TrackingSecrets)[] = [
+  "metaAccessToken",
+  "metaTestEventCode",
+  "tiktokAccessToken",
+  "ga4ApiSecret",
+];
+
+export const EMPTY_SECRETS: TrackingSecrets = {
+  metaAccessToken: null,
+  metaTestEventCode: null,
+  tiktokAccessToken: null,
+  ga4ApiSecret: null,
+};
+
+/** Formatos aceitos dos segredos (tokens são sensíveis a maiúsc./minúsc.). */
+export const TRACKING_SECRET_PATTERNS: Record<keyof TrackingSecrets, RegExp> = {
+  metaAccessToken: /^[A-Za-z0-9|_-]{20,400}$/,
+  metaTestEventCode: /^TEST[A-Za-z0-9]{1,24}$/,
+  tiktokAccessToken: /^[A-Za-z0-9._-]{20,255}$/,
+  ga4ApiSecret: /^[A-Za-z0-9._-]{15,120}$/,
+};
+
+/** Limpa um segredo sem mudar a caixa (tokens são sensíveis). null se vazio/estranho. */
+export function cleanSecretField(key: keyof TrackingSecrets, raw: string | null | undefined): string | null {
+  const value = (raw ?? "").trim();
+  if (!value) return null;
+  return TRACKING_SECRET_PATTERNS[key].test(value) ? value : null;
+}
+
+export function cleanSecrets(input: Partial<Record<keyof TrackingSecrets, string | null>>): TrackingSecrets {
+  return {
+    metaAccessToken: cleanSecretField("metaAccessToken", input.metaAccessToken),
+    metaTestEventCode: cleanSecretField("metaTestEventCode", input.metaTestEventCode),
+    tiktokAccessToken: cleanSecretField("tiktokAccessToken", input.tiktokAccessToken),
+    ga4ApiSecret: cleanSecretField("ga4ApiSecret", input.ga4ApiSecret),
+  };
+}
+
+/** Só diz se cada segredo está configurado (nunca o valor). Vai para o painel. */
+export function secretStatus(secrets: TrackingSecrets): Record<keyof TrackingSecrets, boolean> {
+  return {
+    metaAccessToken: Boolean(secrets.metaAccessToken),
+    metaTestEventCode: Boolean(secrets.metaTestEventCode),
+    tiktokAccessToken: Boolean(secrets.tiktokAccessToken),
+    ga4ApiSecret: Boolean(secrets.ga4ApiSecret),
+  };
+}
+
+/** Sinais do navegador capturados na compra, para casar o evento do servidor. */
+export type ClientSignals = {
+  fbp?: string;
+  fbc?: string;
+  ttp?: string;
+  ttclid?: string;
+  gaClientId?: string;
+  ua?: string;
+  ip?: string;
+};
+
+/** Mesmo id de evento no pixel (navegador) e na API (servidor), para não contar 2x. */
+export function purchaseEventId(orderNsu: string): string {
+  return `venda_${orderNsu}`;
+}

@@ -83,8 +83,46 @@ const draftInput = target.extend({
   marketingConsent: z.boolean().default(false),
 });
 
+const signalsInput = z
+  .object({
+    fbp: z.string().trim().max(120),
+    fbc: z.string().trim().max(200),
+    ttp: z.string().trim().max(120),
+    ttclid: z.string().trim().max(200),
+    gaClientId: z.string().trim().max(64),
+    ua: z.string().trim().max(400),
+  })
+  .partial()
+  .optional();
+
+/** Monta os sinais do navegador + IP do comprador, sem campos vazios. */
+function buildClientSignals(
+  signals: z.infer<typeof signalsInput>,
+  ip: string | null
+): Record<string, string> | null {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(signals ?? {})) {
+    const v = String(value ?? "").trim();
+    if (v) out[key] = v;
+  }
+  if (ip) out.ip = ip;
+  return Object.keys(out).length ? out : null;
+}
+
+/** IP do comprador atrás do proxy (Traefik/Coolify). */
+function clientIp(ctx: { req: { headers: Record<string, string | string[] | undefined> } }): string | null {
+  const fwd = ctx.req.headers["x-forwarded-for"];
+  const raw = Array.isArray(fwd) ? fwd[0] : fwd;
+  const first = (raw ?? "").split(",")[0].trim();
+  if (first) return first;
+  const real = ctx.req.headers["x-real-ip"];
+  const realStr = Array.isArray(real) ? real[0] : real;
+  return (realStr ?? "").trim() || null;
+}
+
 const startInput = target.extend({
   publicId: z.string().uuid().optional(),
+  signals: signalsInput,
   name: z.string().trim().max(160).refine(isFullName, "Escreva nome e sobrenome"),
   email: z.string().trim().max(320).refine(isValidEmail, "E-mail inválido"),
   phone: z.string().trim().max(20).refine(isValidPhone, "WhatsApp com DDD inválido"),
@@ -241,7 +279,7 @@ export const salesCheckoutRouter = router({
   }),
 
   /** Fecha o checkout: grava cliente e checkout, cria o pedido e o link de pagamento da InfinitePay. */
-  start: publicProcedure.input(startInput).mutation(async ({ input }) => {
+  start: publicProcedure.input(startInput).mutation(async ({ input, ctx }) => {
     if (!isInfinitePayConfigured()) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
@@ -285,6 +323,7 @@ export const salesCheckoutRouter = router({
           shippingState: input.state,
           marketingConsent: input.marketingConsent,
           utm: input.utm,
+          clientSignals: buildClientSignals(input.signals, clientIp(ctx)),
         },
         customerId
       );

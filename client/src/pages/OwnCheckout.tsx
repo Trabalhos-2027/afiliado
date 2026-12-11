@@ -1,3 +1,4 @@
+import { readClientSignals } from "@/lib/tracking";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -283,6 +284,7 @@ export default function OwnCheckout() {
       ...form,
       complement: form.complement || undefined,
       marketingConsent: consent,
+      signals: readClientSignals(),
     });
   }
 

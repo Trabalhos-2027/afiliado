@@ -7,6 +7,7 @@ import { createContext } from "./_core/context";
 import { appRouter } from "./routers";
 import { checkInfinitePayPayment } from "./_core/infinitepay";
 import { confirmAffiliateOrder } from "./affiliateProgramDb";
+import { fireServerConversions } from "./serverConversions";
 import { handleStripeWebhook } from "./stripe-webhook";
 import { serveStatic, setupVite } from "./vite";
 import { mountLocalSupabase } from "./vps/localSupabase";
@@ -58,6 +59,8 @@ async function startServer() {
         captureMethod: check.captureMethod ?? body.capture_method ?? null,
         paid: check.paid,
       });
+      // Pago: dispara as conversões pelo servidor (Meta/TikTok/GA4). Nunca lança.
+      if (check.paid) await fireServerConversions(orderNsu);
       res.status(200).json({ ok: true });
     } catch (error) {
       console.warn("[InfinitePay webhook]", error);

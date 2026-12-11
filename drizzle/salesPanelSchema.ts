@@ -69,6 +69,8 @@ export const salesCheckouts = pgTable("sales_checkouts", {
     .unique()
     .references(() => affiliateOrders.orderNsu, { onDelete: "set null" }),
   utm: jsonb("utm").$type<Record<string, string>>().default({}).notNull(),
+  // Sinais do navegador (fbp/fbc/ttp/_ga/ip/ua) para o rastreamento pelo servidor.
+  clientSignals: jsonb("clientSignals").$type<Record<string, string>>(),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull(),
 });

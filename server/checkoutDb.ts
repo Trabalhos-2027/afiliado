@@ -201,6 +201,7 @@ export type CheckoutFields = {
   shippingState: string | null;
   marketingConsent: boolean;
   utm: Record<string, string>;
+  clientSignals?: Record<string, string> | null;
 };
 
 /**
@@ -336,5 +337,45 @@ export async function getReceipt(orderNsu: string) {
       state: row.shippingState as string | null,
       cep: row.shippingCep as string | null,
     }),
+  };
+}
+
+/**
+ * Dados crus do pedido para disparar as conversões pelo servidor (Meta/TikTok/GA4).
+ * Só roda no servidor; o texto puro é usado para gerar os hashes e nunca vai ao navegador.
+ */
+export async function getOrderForConversions(orderNsu: string) {
+  const [row] = await rows(sql`
+    SELECT
+      o."orderNsu", o.status, o."amountCents",
+      p.name AS product_name, b.name AS brand_name,
+      c."offerLabel", c.quantity,
+      c."customerName", c."customerEmail", c."customerPhone",
+      c."shippingCity", c."shippingState", c."shippingCep",
+      c."clientSignals"
+    FROM affiliate_orders o
+    JOIN brand_products p ON p.id = o."brandProductId"
+    JOIN brands b ON b.id = p."brandId"
+    LEFT JOIN sales_checkouts c ON c."orderNsu" = o."orderNsu"
+    WHERE o."orderNsu" = ${orderNsu}
+    LIMIT 1
+  `);
+  if (!row) return null;
+  const signals = (row.clientSignals as Record<string, string> | null) ?? {};
+  return {
+    orderNsu: String(row.orderNsu),
+    status: String(row.status),
+    amountCents: Number(row.amountCents),
+    productName: String(row.product_name ?? ""),
+    brandName: String(row.brand_name ?? ""),
+    offerLabel: (row.offerLabel as string | null) ?? null,
+    quantity: row.quantity == null ? 1 : Number(row.quantity),
+    name: (row.customerName as string | null) ?? null,
+    email: (row.customerEmail as string | null) ?? null,
+    phone: (row.customerPhone as string | null) ?? null,
+    city: (row.shippingCity as string | null) ?? null,
+    state: (row.shippingState as string | null) ?? null,
+    cep: (row.shippingCep as string | null) ?? null,
+    signals,
   };
 }

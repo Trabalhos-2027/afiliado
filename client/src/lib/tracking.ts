@@ -4,7 +4,7 @@
  * Só injeta IDs que passam no formato esperado (shared/tracking) — nunca um valor solto.
  */
 import { loadGtm, pushEvent } from "@/lib/gtm";
-import { cleanTrackingField, type TrackingConfig } from "@shared/tracking";
+import { cleanTrackingField, purchaseEventId, type TrackingConfig } from "@shared/tracking";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyWindow = typeof window & Record<string, any>;
@@ -147,11 +147,13 @@ export function trackPurchase(
   const currency = order.currency || "BRL";
   const value = order.value;
 
+  // Mesmo id do evento do servidor (Conversions API), para não contar a venda 2x.
+  const eventId = order.transactionId ? purchaseEventId(order.transactionId) : undefined;
   if (ok(config, "metaPixelId") && typeof w.fbq === "function") {
-    w.fbq("track", "Purchase", { value, currency });
+    w.fbq("track", "Purchase", { value, currency }, eventId ? { eventID: eventId } : undefined);
   }
   if (ok(config, "tiktokPixelId") && w.ttq?.track) {
-    w.ttq.track("CompletePayment", { value, currency });
+    w.ttq.track("CompletePayment", eventId ? { value, currency, event_id: eventId } : { value, currency });
   }
   if (typeof w.gtag === "function") {
     const ga4 = ok(config, "ga4Id");
@@ -169,4 +171,35 @@ export function trackPurchase(
       });
     }
   }
+}
+
+
+/**
+ * Sinais do navegador para casar a conversão do servidor (Meta/TikTok/GA4):
+ * _fbp/_fbc (Meta), _ttp/ttclid (TikTok), client_id do _ga (GA4) e o user agent.
+ * Enviados no checkout.start e guardados com o pedido. Sem dados pessoais.
+ */
+export function readClientSignals(): Record<string, string> {
+  if (typeof document === "undefined") return {};
+  const jar: Record<string, string> = {};
+  document.cookie.split(";").forEach(part => {
+    const i = part.indexOf("=");
+    if (i > -1) jar[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  });
+  const params = new URLSearchParams(window.location.search);
+  const out: Record<string, string> = {};
+  if (jar._fbp) out.fbp = jar._fbp;
+  let fbc = jar._fbc;
+  const fbclid = params.get("fbclid");
+  if (!fbc && fbclid) fbc = `fb.1.${Date.now()}.${fbclid}`;
+  if (fbc) out.fbc = fbc;
+  if (jar._ttp) out.ttp = jar._ttp;
+  const ttclid = params.get("ttclid") || jar.ttclid;
+  if (ttclid) out.ttclid = ttclid;
+  if (jar._ga) {
+    const parts = jar._ga.split(".");
+    if (parts.length >= 4) out.gaClientId = `${parts[2]}.${parts[3]}`;
+  }
+  if (typeof navigator !== "undefined" && navigator.userAgent) out.ua = navigator.userAgent;
+  return out;
 }
